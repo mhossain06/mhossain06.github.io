@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -54,9 +54,6 @@
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
       transform: translateY(-2px);
     }
-    [data-theme="dark"] .award-card:hover {
-      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-    }
 
     /* ── Logo container ── */
     .award-logo-wrap {
@@ -71,9 +68,6 @@
       overflow: hidden;
       border: 1px solid rgba(0,0,0,0.06);
       padding: 6px;
-    }
-    [data-theme="dark"] .award-logo-wrap {
-      background: #f0f0f0;
     }
     .award-logo-wrap img {
       width: 100%;
@@ -108,9 +102,6 @@
       font-weight: 600;
       color: var(--color-accent);
     }
-    [data-theme="dark"] .award-org {
-      color: #6aade0;
-    }
     .award-year {
       display: inline-block;
       font-size: 0.72rem;
@@ -123,9 +114,6 @@
       border-radius: 999px;
       margin-left: var(--space-2);
       vertical-align: middle;
-    }
-    [data-theme="dark"] .award-year {
-      background: #2a5a8c;
     }
 
     /* ── Extra-curricular note ── */
@@ -208,7 +196,6 @@
         <li><a href="contact.html">Contact</a></li>
       </ul>
       <div class="nav-controls">
-        <button data-theme-toggle aria-label="Toggle dark mode"></button>
         <button id="menu-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
         </button>

@@ -240,7 +240,6 @@
   letter-spacing: 0.05em;
 }
 .pub-badge--cover { background: color-mix(in srgb, var(--color-accent-2) 15%, white); color: var(--color-accent-2); }
-[data-theme='dark'] .pub-badge--cover { background: color-mix(in srgb, var(--color-accent-2) 20%, #1a1917); }
 .pub-equal {
   font-size: var(--text-xs);
   color: var(--color-text-faint);

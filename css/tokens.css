@@ -2,8 +2,9 @@
    DESIGN TOKENS — Edit colors, fonts, and spacing here
    ============================================================ */
 
-:root,
-[data-theme='light'] {
+:root {
+  color-scheme: light;
+
   /* Brand colors — change these to rebrand the entire site */
   --color-accent: #1a3a5c;
   --color-accent-hover: #0f2540;
@@ -70,48 +71,4 @@
 
   /* Transitions */
   --transition: 200ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-[data-theme='dark'] {
-  --color-accent: #6aade0;
-  --color-accent-hover: #8ac3ea;
-  --color-accent-light: #1e2d3d;
-  --color-accent-2: #ebb96a;
-
-  --color-bg: #131210;
-  --color-surface: #1e1c1a;
-  --color-surface-2: #252320;
-  --color-border: #38352f;
-  --color-divider: #2e2c28;
-
-  /* Improved contrast — all pass WCAG AA on dark backgrounds */
-  --color-text: #edeae4;        /* was #d8d6d2 — brighter main text */
-  --color-text-muted: #b0ada6;  /* was #807e7a — much more legible */
-  --color-text-faint: #7a7772;  /* was #4e4c49 — visible for refs/captions */
-  --color-text-inverse: #1a1917;
-
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.35);
-  --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
-  --shadow-lg: 0 12px 40px rgba(0,0,0,0.65);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --color-accent: #6aade0;
-    --color-accent-hover: #8ac3ea;
-    --color-accent-light: #1e2d3d;
-    --color-accent-2: #ebb96a;
-    --color-bg: #131210;
-    --color-surface: #1e1c1a;
-    --color-surface-2: #252320;
-    --color-border: #38352f;
-    --color-divider: #2e2c28;
-    --color-text: #edeae4;
-    --color-text-muted: #b0ada6;
-    --color-text-faint: #7a7772;
-    --color-text-inverse: #1a1917;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.35);
-    --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
-    --shadow-lg: 0 12px 40px rgba(0,0,0,0.65);
-  }
 }
