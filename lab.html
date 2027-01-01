@@ -69,6 +69,29 @@
       <p class="tool-note">For learning and early screening. The model uses published correlations and its drying kinetics are not calibrated to measured data, so check results against a trial before using them for design. Best on a laptop or larger screen.</p>
       <p class="tool-note">© 2027 Arif Hossain. All rights reserved. You are welcome to use this tool here. Please ask before copying, modifying or redistributing it.</p>
     </article>
+
+    <article class="tool" id="cold-plate">
+      <div class="tool-shot">
+        <a href="lab/cold-plate/" target="_blank" rel="noopener"><img src="img/lab-cold-plate-main.jpg" alt="Cold Plate Surrogate Workbench: design sliders, predicted temperature and pressure drop, and maps of temperature, speed and pressure across the plate" width="1600" height="956"/></a>
+      </div>
+      <div class="tool-text">
+        <h3>Cold Plate Surrogate Workbench</h3>
+        <p>Design a liquid-cooled copper plate without waiting for a CFD run. Move a slider and see at once how hot the plate gets and how much pressure it needs.</p>
+        <ul>
+          <li>Channel width, fins, base thickness and inlet openings, with water or PG25 coolant</li>
+          <li>Peak temperature, thermal resistance, pressure drop and flow per channel</li>
+          <li>Maps of temperature, speed and pressure from a Fourier neural operator</li>
+          <li>Prediction errors from 57 CFD cases kept out of training, and a warning when a design leaves the trained range</li>
+        </ul>
+        <div class="btns"><a class="btn btn--main" href="lab/cold-plate/" target="_blank" rel="noopener">Open the tool</a><a class="btn" href="lab/cold-plate/#documentation" target="_blank" rel="noopener">Read the documentation</a></div>
+      </div>
+      <div class="tool-more">
+        <figure><img src="img/lab-cold-plate-narrow.jpg" alt="Map of coolant speed with 10 mm openings: the middle channels run much faster than the outer ones" loading="lazy" width="1600" height="1135"/><figcaption>10 mm openings: the fullest channel carries about 1.8 times its share (beyond the laminar limit, so treat as indicative)</figcaption></figure>
+        <figure><img src="img/lab-cold-plate-wide.jpg" alt="Map of coolant speed with openings as wide as the plate: all channels run at the same speed" loading="lazy" width="1600" height="1135"/><figcaption>Openings as wide as the plate: every channel gets an equal share</figcaption></figure>
+      </div>
+      <p class="tool-note">For learning and early screening. The models were trained on 134 laminar CFD solutions of one 50 mm by 50 mm plate with straight channels. The CFD has not been compared with measurements, so check a design before building it. The maps need a 17 MB download when the tool opens.</p>
+      <p class="tool-note">© 2027 Arif Hossain. All rights reserved. You are welcome to use this tool here. Please ask before copying, modifying or redistributing it.</p>
+    </article>
   </div>
 </section>
 

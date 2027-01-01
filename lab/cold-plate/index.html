@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<!-- Cold plate Surrogate Workbench. Copyright (c) 2027 Arif Hossain. All rights reserved.
+     No part of this tool may be copied, modified or redistributed without written permission. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Plate Surrogate Workbench</title>
+<meta name="description" content="Predict the temperature, pressure drop and flow distribution of a straight-channel copper cold plate in your browser, with surrogate models trained on CFD."/>
+<style>
+/* the tokens of THEME.md, appendix B */
+:root {
+  color-scheme: light;
+  --bg0: #f5f4ed; --bg1: #faf9f5; --bg2: #ffffff; --bg3: #efede4; --selected: #e9e6da;
+  --border: #dddad0; --border-strong: #bfbcb0; --gridline: #ebe9e0;
+  --text: #1f1e1d; --dim: #66655f; --faint: #96948a;
+  --accent: #c96442; --accent-dark: #b5532f; --accent-deep: #9f4727; --accent-soft: #f1d9cd;
+  --accent-tint-slider: #dd9f88;
+  --good: #17805a; --warn: #986900; --bad: #a81e15; --blue: #2f6fb5;
+  --banner-warn-bg: #fbf0d6; --banner-warn-border: #d9b25a; --banner-ok-bg: #e7f2ea; --banner-ok-border: #8fbfa6;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg0); color: var(--text); font: 400 10pt var(--font); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 7px 16px; background: var(--bg1);
+         border-bottom: 1px solid var(--border); }
+header .name { font-size: 15pt; font-weight: 600; white-space: nowrap; }
+.pill { border: 1px solid var(--warn); color: var(--warn); border-radius: 9px; padding: 1px 9px; font-size: 9pt;
+        white-space: nowrap; }
+.dim { color: var(--dim); }
+main { padding: 12px; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 12px; align-items: start;
+       max-width: 1500px; }
+.column { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panel { background: var(--bg1); border: 1px solid var(--border); border-radius: 6px; padding: 12px;
+         display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+h2 { margin: 0; font-size: 11pt; font-weight: 600; }
+p { margin: 0; line-height: 138%; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; width: 100%; }
+
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; align-items: baseline; }
+.slider input { grid-column: 1 / 3; }
+.slider .value { font-variant-numeric: tabular-nums; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; margin: 0;
+                    background: transparent; --fill: 50%; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
+  background: linear-gradient(to right, var(--accent-tint-slider) var(--fill), var(--border) var(--fill)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 7px;
+  background: var(--accent); margin-top: -5px; border: 0; }
+input[type=range]:hover::-webkit-slider-thumb { background: var(--accent-dark); }
+input[type=range]:disabled::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--border-strong) var(--fill), var(--border) var(--fill)); }
+input[type=range]:disabled::-webkit-slider-thumb { background: var(--faint); }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--border); }
+input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent-tint-slider); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 7px; background: var(--accent); border: 0; }
+input[type=range]:disabled::-moz-range-progress { background: var(--border-strong); }
+input[type=range]:disabled::-moz-range-thumb { background: var(--faint); }
+input[type=range]:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+label.check { display: flex; align-items: center; gap: 6px; }
+input[type=checkbox] { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+select, button { font: inherit; color: var(--text); background: var(--bg2); border: 1px solid var(--border);
+                 border-radius: 4px; }
+select { padding: 4px 6px; flex: 1; min-width: 0; }
+select:focus-visible { outline: none; border-color: var(--accent); }
+button { padding: 6px 14px; }
+button:hover { background: var(--bg3); }
+.row { display: flex; align-items: center; gap: 8px; }
+
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; }
+.card .title { color: var(--dim); font-size: 9pt; }
+.card .value { font-size: 15pt; font-weight: 600; font-variant-numeric: tabular-nums; }
+.card .note { color: var(--dim); font-size: 8.5pt; line-height: 130%; }
+.banner { border-radius: 6px; padding: 6px 12px; line-height: 138%; background: var(--banner-ok-bg);
+          border: 1px solid var(--banner-ok-border); }
+.banner.warn { background: var(--banner-warn-bg); border-color: var(--banner-warn-border); }
+.maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; align-items: end; }
+.maps .map { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.maps .title { font-size: 9.5pt; text-align: center; }
+.maps canvas { width: 100%; height: 0; display: block; }
+.mono { font: 9pt var(--font-mono); background: var(--bg2); border: 1px solid var(--border); border-radius: 4px;
+        padding: 6px 8px; overflow-x: auto; white-space: nowrap; flex: 1; min-width: 0; }
+.small { font-size: 9.5pt; }
+/* the two pages of the tool and the documentation */
+[hidden] { display: none !important; }
+.tabs { display: flex; gap: 4px; margin-left: auto; }
+.tabs a { padding: 5px 14px; border-radius: 4px; color: var(--text); text-decoration: none; }
+.tabs a:hover { background: var(--bg3); }
+.tabs a[aria-current] { background: var(--selected); font-weight: 600; }
+a { color: var(--accent-deep); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.docs { padding: 12px; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 12px; align-items: start; max-width: 1240px; }
+.toc { position: sticky; top: 12px; }
+.toc ol { margin: 0; padding-left: 24px; }
+.toc li { padding: 3px 0; }
+.toc a { color: var(--text); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+.doc { padding: 24px 32px; font-size: 12pt; gap: 0; display: block; }
+.doc section { margin-bottom: 40px; scroll-margin-top: 12px; }
+.doc h2 { font-size: 17pt; margin-bottom: 12px; }
+.doc h3 { font-size: 13pt; font-weight: 600; margin: 24px 0 8px; }
+.doc p, .doc li, .doc dd { line-height: 1.6; max-width: 76ch; }
+.doc p { margin-bottom: 14px; }
+.doc ul, .doc ol { margin: 0 0 14px; padding-left: 24px; }
+.doc li { margin-bottom: 6px; }
+.doc dt { font-weight: 600; }
+.doc dd { margin: 2px 0 12px; }
+.doc figure { margin: 20px 0 24px; }
+.doc figure img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 10px; }
+.doc figure img.mid { max-width: 640px; }
+.doc figcaption, .doc caption { font-size: 10.5pt; line-height: 1.5; color: var(--dim); text-align: left; max-width: 84ch; }
+.doc figcaption { margin-top: 8px; }
+.doc caption { padding-bottom: 8px; }
+.doc .scroll { overflow-x: auto; margin: 18px 0 22px; }
+.doc table { border-collapse: collapse; font-size: 11pt; font-variant-numeric: tabular-nums; }
+.doc th, .doc td { text-align: left; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--gridline); vertical-align: top; }
+.doc thead tr:last-child th { border-bottom: 1px solid var(--border-strong); }
+.doc th.n, .doc td.n { text-align: right; white-space: nowrap; }
+.doc th.c { text-align: center; }
+.doc .eq { overflow-x: auto; overflow-y: hidden; padding: 8px 0 14px; font-size: 14pt; }
+.doc .source { font-size: 10.5pt; color: var(--dim); }
+.doc .refs li { font-size: 11pt; overflow-wrap: anywhere; }
+@media (max-width: 1020px) {
+  .docs { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; }
+  .tabs { margin-left: 0; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .maps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .doc { padding: 16px; }
+  .toc li { padding: 7px 0; }
+  .doc .steps, .doc .steps td.n { font-size: 10pt; white-space: normal; }
+  .doc .steps th, .doc .steps td { padding-right: 8px; }
+  .tabs a { padding: 10px 14px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="name">Surrogate Workbench</span>
+  <span class="pill">web preview</span>
+  <span class="dim" id="study">Full plate</span>
+  <nav class="tabs" aria-label="Pages"><a href="#design-page" id="tab-design" aria-current="page">Design</a><a href="#documentation" id="tab-docs">Documentation</a></nav>
+</header>
+<main id="tool">
+  <div class="column">
+    <div class="panel" id="controls">
+      <h2>Design</h2>
+      <div id="design"></div>
+      <hr>
+      <h2>Operating point</h2>
+      <div id="operating"></div>
+      <div class="row"><span>Coolant</span><select id="coolant" aria-label="Coolant"></select></div>
+    </div>
+  </div>
+  <div class="column">
+    <div class="cards">
+      <div class="card"><div class="title">Peak base temperature</div><div class="value" id="v-tmax">-</div><div class="note" id="n-tmax">&nbsp;</div></div>
+      <div class="card"><div class="title">Thermal resistance R_th</div><div class="value" id="v-rth">-</div><div class="note" id="n-rth">&nbsp;</div></div>
+      <div class="card"><div class="title">Pressure drop Δp</div><div class="value" id="v-dp">-</div><div class="note" id="n-dp">&nbsp;</div></div>
+      <div class="card"><div class="title">Flow per channel</div><div class="value" id="v-split">-</div><div class="note" id="n-split">&nbsp;</div></div>
+    </div>
+    <div class="banner" id="banner">Reading the models.</div>
+    <p class="dim" id="derived" title="Opening head over unit-cell Δp: the dynamic head of the flow in the opening over the pressure drop of the channels, the number that orders pressure drop and flow split of the plates of this study. Coolant out: from the energy balance, not from a model."></p>
+    <div class="panel">
+      <h2>Maps</h2>
+      <div class="maps">
+        <div class="map"><div class="title">Predicted temperature of the heated face [°C]</div><canvas id="map-0"></canvas></div>
+        <div class="map"><div class="title">Predicted speed at mid-height of the channels [m/s]</div><canvas id="map-1"></canvas></div>
+        <div class="map"><div class="title">Predicted pressure above the outlet at mid-height [Pa]</div><canvas id="map-2"></canvas></div>
+      </div>
+      <p class="dim small" id="map-note">The maps appear here once the field network has been read.</p>
+      <p class="dim small" id="map-state"></p>
+    </div>
+    <p class="dim small" id="about"></p>
+    <p class="dim small">Developed by Arif Hossain<br>© 2027 Arif Hossain. All rights reserved.</p>
+  </div>
+</main>
+<div id="docs" class="docs" hidden>
+  <nav class="panel toc" aria-label="Documentation contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#d-overview">Overview</a></li>
+      <li><a href="#d-plate">The plate and its inputs</a></li>
+      <li><a href="#d-cfd">The CFD behind the model</a></li>
+      <li><a href="#d-data">The paired dataset</a></li>
+      <li><a href="#d-group">The group Π</a></li>
+      <li><a href="#d-scalar">The model for the numbers</a></li>
+      <li><a href="#d-worked">Your design, step by step</a></li>
+      <li><a href="#d-field">The model for the maps</a></li>
+      <li><a href="#d-error">How accurate it is</a></li>
+      <li><a href="#d-warn">What the warnings mean</a></li>
+      <li><a href="#d-choose">Choosing a design with it</a></li>
+      <li><a href="#d-limits">Limits</a></li>
+      <li><a href="#d-refs">References</a></li>
+    </ol>
+  </nav>
+  <article class="panel doc">
+    <section id="d-overview">
+      <h2>1. Overview</h2>
+      <p>This tool predicts how a liquid-cooled copper plate performs: its peak temperature, thermal resistance, pressure drop, and how evenly the coolant divides among the channels. A CFD solution of one such plate takes minutes. The tool replaces it with models fitted to 134 CFD solutions, which answer as fast as a slider moves.</p>
+      <p>Two models work together. Gaussian processes give the numbers. A Fourier neural operator gives the maps of temperature, speed and pressure. Both learn from CFD data; neither has the flow equations built into it, so this is not a physics-informed neural network.</p>
+      <p class="source">Based on: A. Hossain, “Auditing surrogate optima with CFD: a paired unit-cell and full-plate study of plenum-fed micro-channel cold plates”, manuscript, December 2026. It has not yet been peer reviewed. Figures are from the manuscript.</p>
+    </section>
+
+    <section id="d-plate">
+      <h2>2. The plate and its inputs</h2>
+      <p>The plate has straight, parallel channels over a finned area of 50 mm by 50 mm. Coolant enters a 10 mm plenum through an opening in the end face, passes through the channels, and leaves through an equal opening opposite. Heat enters uniformly through the underside of the base beneath the fins. All other outer faces are adiabatic.</p>
+      <figure><img src="docs/geometry.png" width="1625" height="684" alt="Plan view of the plate with inlet plenum, finned area and outlet plenum, and a section across the channels showing channel width, fin thickness, fin height, base thickness and the unit cell"><figcaption><b>Figure 1.</b> The plate in plan view (a) and in section across the channels (b). The unit cell is half a fin and half a channel with the base beneath them. Fewer channels are drawn than any plate of the study has.</figcaption></figure>
+      <div class="scroll"><table>
+        <caption><b>Table 1.</b> The seven design values and the ranges the CFD covers. The coolant is water or PG25, a mixture of 25 % propylene glycol in water by mass.</caption>
+        <thead><tr><th>Design value</th><th>Symbol</th><th class="n">Lowest</th><th class="n">Highest</th><th>Unit</th></tr></thead>
+        <tbody>
+          <tr><td>Channel width</td><td><i>w<sub>c</sub></i></td><td class="n">0.5</td><td class="n">2</td><td>mm</td></tr>
+          <tr><td>Fin thickness</td><td><i>t<sub>f</sub></i></td><td class="n">0.5</td><td class="n">2</td><td>mm</td></tr>
+          <tr><td>Fin height</td><td><i>h<sub>f</sub></i></td><td class="n">2</td><td class="n">8</td><td>mm</td></tr>
+          <tr><td>Base thickness</td><td><i>t<sub>b</sub></i></td><td class="n">2</td><td class="n">5</td><td>mm</td></tr>
+          <tr><td>Opening width</td><td><i>b</i></td><td class="n">10</td><td class="n">50</td><td>mm</td></tr>
+          <tr><td>Coolant flow</td><td><i>Q</i></td><td class="n">0.4</td><td class="n">2.5</td><td>L/min</td></tr>
+          <tr><td>Inlet temperature</td><td><i>T</i><sub>in</sub></td><td class="n">20</td><td class="n">45</td><td>°C</td></tr>
+        </tbody></table></div>
+      <p>The number of channels <i>N</i> is the width of the finned area over the pitch <i>w<sub>c</sub></i> + <i>t<sub>f</sub></i>, rounded to a whole number. The results are defined as</p>
+      <div class="eq"><math display="block"><msub><mi>R</mi><mi>th</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>T</mi><mi>max</mi></msub><mo>−</mo><msub><mi>T</mi><mi>in</mi></msub></mrow><mi>P</mi></mfrac><mo>,</mo><mspace width="2em"/><msub><mi>P</mi><mi>pump</mi></msub><mo>=</mo><mi>Q</mi><mspace width="0.2em"/><mi mathvariant="normal">Δ</mi><mi>p</mi></math></div>
+      <p>where <i>T</i><sub>max</sub> is the highest temperature of the heated face, <i>P</i> the heat load, and Δ<i>p</i> the mean static pressure over the inlet above that at the outlet. The <em>flow share</em> of a channel is its flow over <i>Q</i>/<i>N</i>, so 1 means an equal share.</p>
+    </section>
+
+    <section id="d-cfd">
+      <h2>3. The CFD behind the model</h2>
+      <p>Each case is steady, laminar, incompressible flow coupled with conduction in the copper, solved with the multi-region solver of OpenFOAM 12 <a href="#r1">[1]</a>. Coolant properties come from CoolProp <a href="#r2">[2]</a> at the inlet temperature and stay constant within a case. The copper has a conductivity of 401 W/(m K) <a href="#r3">[3]</a>. Buoyancy is not modelled. With constant properties the temperature rise is proportional to the heat load, so each plate is solved once, at 1 kW, and the tool scales the result.</p>
+      <p>The meshes are structured and hexahedral, with 362 700 to 1 143 900 cells per plate. Convection of momentum is first-order upwind, because the steady solver did not settle on a plate with the second-order scheme. On a unit cell, where both schemes converge, the choice changes <i>R</i><sub>th</sub> by 0.014 % and Δ<i>p</i> by 0.55 %. A case is accepted when pressure drop and peak temperature rise vary by less than 0.1 % over the last 50 iterations and the energy balance closes within 1 %.</p>
+      <h3>Checks against published laminar results</h3>
+      <p>For developed flow, the friction constant on the mesh of the study lies 1.65 to 2.51 % below the exact value for rectangular ducts <a href="#r4">[4]</a>, and the Nusselt number agrees with its reference within about 1.2 %. For the developing flow in the actual channels, the pressure drop of the unit cells differs from the model of Muzychka and Yovanovich <a href="#r5">[5]</a> by 2.05 % at the median and 3.88 % at most.</p>
+      <figure><img src="docs/cfd-checks.png" width="1625" height="668" loading="lazy" alt="Three charts: change in thermal resistance when a turbulence model is used in a laminar channel, error in the friction constant, and error in the Nusselt number on three meshes"><figcaption><b>Figure 2.</b> Checks of the CFD. (a) The <i>k</i>–<i>ω</i> SST turbulence model in a laminar channel, for inlet turbulence of 5 % and 1 %, against the laminar solution. (b), (c) Friction constant and Nusselt number of the unit cell against reference values; mesh 0.6 is the setting of the study.</figcaption></figure>
+      <p>Panel (a) shows why no turbulence model is used. In laminar channels it lowers <i>R</i><sub>th</sub> by up to 17 %, by an amount set by an inlet turbulence level that is not known. The plates are therefore laminar solutions, and those with a Reynolds number above 2000 in an opening or a channel are marked.</p>
+      <h3>Grid convergence</h3>
+      <div class="scroll"><table>
+        <caption><b>Table 2.</b> Three plates on meshes of 0.7, 1.0 and 1.5 times the cell counts of the study in each direction, with the grid convergence index (GCI) of the study's mesh by the procedure of Celik et al. <a href="#r6">[6]</a></caption>
+        <thead><tr><th>Plate</th><th>Quantity</th><th class="n">0.7</th><th class="n">1.0</th><th class="n">1.5</th><th class="n">Extrapolated</th><th class="n">GCI, %</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="2">A: openings of full width, water</td><td><i>R</i><sub>th</sub>, K/kW</td><td class="n">43.10</td><td class="n">42.41</td><td class="n">42.09</td><td class="n">41.89</td><td class="n">1.5</td></tr>
+          <tr><td>Δ<i>p</i>, Pa</td><td class="n">184.8</td><td class="n">189.7</td><td class="n">192.0</td><td class="n">193.6</td><td class="n">2.5</td></tr>
+          <tr><td rowspan="2">B: openings of 10 mm, water</td><td><i>R</i><sub>th</sub>, K/kW</td><td class="n">44.46</td><td class="n">44.17</td><td class="n">43.89</td><td class="n">42.68</td><td class="n">4.2</td></tr>
+          <tr><td>Δ<i>p</i>, Pa</td><td class="n">475.0</td><td class="n">481.5</td><td class="n">484.4</td><td class="n">486.1</td><td class="n">1.2</td></tr>
+          <tr><td rowspan="2">C: openings of 12 mm, PG25</td><td><i>R</i><sub>th</sub>, K/kW</td><td class="n">50.03</td><td class="n">49.47</td><td class="n">49.20</td><td class="n">49.01</td><td class="n">1.2</td></tr>
+          <tr><td>Δ<i>p</i>, Pa</td><td class="n">601.4</td><td class="n">612.0</td><td class="n">615.4</td><td class="n">616.7</td><td class="n">1.0</td></tr>
+        </tbody></table></div>
+      <p>The uncertainty of the mesh is thus as large as the error of the models in section 9. Plate A on the study's mesh fluctuated by 0.11 %, just outside the acceptance limit, and its values are means over that fluctuation.</p>
+    </section>
+
+    <section id="d-data">
+      <h2>4. The paired dataset</h2>
+      <p>The study draws 200 designs by Latin hypercube sampling <a href="#r7">[7]</a> over the ranges of Table 1, half with each coolant. Every design is solved twice: as the full plate, and as the unit cell of its channels. The unit cell knows nothing of plenums, openings or uneven flow, so the ratio of the two solutions shows what those add.</p>
+      <p>Of the 200 plates, 191 met the acceptance test. The other nine are all water plates with fast channels (Reynolds number 633 to 1384), so the data are thinnest there. Of the 191, 134 drawn at random train the models and 57 are held out to test them.</p>
+      <figure><img src="docs/plates.png" width="1671" height="1386" loading="lazy" alt="Six plates of the dataset drawn in three dimensions and coloured by coolant speed, each beside its unit cell coloured by temperature rise"><figcaption><b>Figure 3.</b> Six plates of the dataset, drawn at random, each with its unit cell at its left. Below each pair: coolant, flow and dimensions in mm; <i>R</i><sub>th</sub> and Δ<i>p</i> of both; opening width <i>b</i>, number of channels <i>N</i>, largest speed, share of the fullest channel, and the group Π.</figcaption></figure>
+      <div class="scroll"><table>
+        <caption><b>Table 3.</b> Results of the 191 plates.</caption>
+        <thead><tr><th>Quantity</th><th class="n">Smallest</th><th class="n">5th pct.</th><th class="n">Median</th><th class="n">95th pct.</th><th class="n">Largest</th></tr></thead>
+        <tbody>
+          <tr><td><i>R</i><sub>th</sub>, K/kW</td><td class="n">20.8</td><td class="n">28.5</td><td class="n">52.5</td><td class="n">101.0</td><td class="n">139.5</td></tr>
+          <tr><td>Δ<i>p</i>, Pa</td><td class="n">15</td><td class="n">38</td><td class="n">200</td><td class="n">1316</td><td class="n">3228</td></tr>
+          <tr><td><i>R</i><sub>th</sub>, plate over unit cell</td><td class="n">0.80</td><td class="n">0.87</td><td class="n">0.94</td><td class="n">1.01</td><td class="n">1.07</td></tr>
+          <tr><td>Δ<i>p</i>, plate over unit cell</td><td class="n">1.02</td><td class="n">1.04</td><td class="n">1.36</td><td class="n">2.99</td><td class="n">4.77</td></tr>
+          <tr><td>Share of the fullest channel</td><td class="n">1.00</td><td class="n">1.01</td><td class="n">1.22</td><td class="n">1.94</td><td class="n">2.43</td></tr>
+          <tr><td>Share of the emptiest channel</td><td class="n">0.15</td><td class="n">0.48</td><td class="n">0.82</td><td class="n">0.98</td><td class="n">1.00</td></tr>
+          <tr><td>Group Π</td><td class="n">0.005</td><td class="n">0.011</td><td class="n">0.158</td><td class="n">1.368</td><td class="n">3.596</td></tr>
+        </tbody></table></div>
+      <p>In every one of these plates the unit cell underestimates the pressure drop, by 2 % at the least and by a factor of 4.8 at the most. In thermal resistance it is usually pessimistic: the plate lies below its unit cell in 177 of the 191 cases, by 5.6 % at the median.</p>
+    </section>
+
+    <section id="d-group">
+      <h2>5. The group Π</h2>
+      <p>One dimensionless group orders how far the hydraulics of a plate depart from its unit cell. It is the dynamic head of the stream in the opening over the pressure drop of the unit cell:</p>
+      <div class="eq"><math display="block"><mi mathvariant="normal">Π</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><msubsup><mi>U</mi><mi>o</mi><mn>2</mn></msubsup><mo>/</mo><mn>2</mn></mrow><mrow><mi mathvariant="normal">Δ</mi><msub><mi>p</mi><mi>uc</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2em"/><msub><mi>U</mi><mi>o</mi></msub><mo>=</mo><mfrac><mi>Q</mi><mrow><mi>b</mi><msub><mi>h</mi><mi>f</mi></msub></mrow></mfrac></math></div>
+      <p>When Π is small, the channels resist the flow strongly and share it evenly. When the head of the entering stream is comparable with the pressure drop of the channels, the jet runs on into the channels facing the opening and starves the outer ones.</p>
+      <figure><img src="docs/group.png" width="1612" height="702" loading="lazy" alt="Three scatter charts against the group: pressure drop of the plate over its unit cell, share of the fullest and emptiest channel, and thermal resistance over the unit cell"><figcaption><b>Figure 4.</b> The 191 plates over their unit cells, against Π. Pressure drop (a) and flow shares (b) follow the group; thermal resistance (c) does not. The line in (a) is 1 + 2.0 Π.</figcaption></figure>
+      <ul>
+        <li><b>Π below 0.03:</b> the fullest channel carries at most 1.07 times an equal share, and the plate needs at most 1.17 times the pressure drop of its unit cell.</li>
+        <li><b>Π above 1:</b> the fullest channel carries 1.7 to 2.4 times its share, and the plate needs 2.7 to 4.8 times the pressure drop.</li>
+      </ul>
+      <p>The rank correlation of Π is 0.97 with the pressure-drop ratio, 0.96 with the share of the fullest channel, and −0.95 with that of the emptiest. The pressure-drop ratio and Π share a denominator, which by itself correlates them, but the flow shares do not. The group is not claimed as new. On the Design tab it appears as “opening head over unit-cell Δp”.</p>
+    </section>
+
+    <section id="d-scalar">
+      <h2>6. The model for the numbers</h2>
+      <p>The numbers come from Gaussian processes <a href="#r8">[8]</a>, one for each quantity, fitted with scikit-learn <a href="#r9">[9]</a>. They work in two steps, as the dataset is paired.</p>
+      <ol>
+        <li><b>The unit cell.</b> Eight inputs <b>x</b>: the four lengths, the flow, and the viscosity, conductivity and volumetric heat capacity of the coolant. They return <i>R</i><sub>th</sub> and Δ<i>p</i> of the unit cell.</li>
+        <li><b>What the plate adds.</b> The same inputs, the opening width <i>b</i> and the group Π, ten in all. They return the ratios of plate to unit cell, and the shares of the fullest and emptiest channels.</li>
+      </ol>
+      <p>The prediction for the plate is the product of the two steps, and likewise for the pressure drop:</p>
+      <div class="eq"><math display="block"><msub><mover><mi>R</mi><mo>^</mo></mover><mi>th</mi></msub><mo>=</mo><msub><mover><mi>R</mi><mo>^</mo></mover><mrow><mi>th</mi><mo>,</mo><mi>uc</mi></mrow></msub><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">)</mo><mspace width="0.3em"/><msub><mover><mi>r</mi><mo>^</mo></mover><mi>R</mi></msub><mo stretchy="false">(</mo><mi>𝐱</mi><mo>,</mo><mi>b</mi><mo>,</mo><mover><mi mathvariant="normal">Π</mi><mo>^</mo></mover><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"/><mover><mi mathvariant="normal">Π</mi><mo>^</mo></mover><mo>=</mo><mfrac><mrow><mi>ρ</mi><msubsup><mi>U</mi><mi>o</mi><mn>2</mn></msubsup><mo>/</mo><mn>2</mn></mrow><mrow><mi mathvariant="normal">Δ</mi><msub><mover><mi>p</mi><mo>^</mo></mover><mi>uc</mi></msub><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">)</mo></mrow></mfrac></math></div>
+      <p>Each process has a squared-exponential kernel with its own length scale for every input, and a noise term. Lengths and flow enter as logarithms. In five-fold cross-validation on the training plates, using logarithms lowered the 95th-percentile error of Δ<i>p</i> from 13.5 to 5.6 %. Adding Π to the two-step form lowered it from 6.5 to 4.8 %.</p>
+    </section>
+
+    <section id="d-worked">
+      <h2>7. Your design, step by step</h2>
+      <p>These are the steps above, worked through for the design now set on the Design tab. Move a slider there and the table follows.</p>
+      <div class="scroll"><table class="steps">
+        <thead><tr><th>Step</th><th>Calculation</th><th class="n">Result</th></tr></thead>
+        <tbody id="worked"></tbody></table></div>
+    </section>
+
+    <section id="d-field">
+      <h2>8. The model for the maps</h2>
+      <p>The maps come from a Fourier neural operator <a href="#r10">[10]</a> trained with NVIDIA PhysicsNeMo <a href="#r11">[11]</a>. It has four layers, 16 Fourier modes in each direction, 32 latent channels and 4.2 million parameters. It works on half the plate, on 256 by 320 points, and the page mirrors the result about the centre-plane.</p>
+      <p>Its inputs are four maps drawn from the geometry and the ten inputs of the second step. Its outputs are shapes only: temperature rise over <i>R</i><sub>th</sub>, speed over the mean channel velocity, and pressure over Δ<i>p</i>. The amplitudes come from the Gaussian processes, so the maps are scaled to the numbers on the Design tab.</p>
+      <figure><img src="docs/field-maps.png" width="1633" height="676" loading="lazy" alt="Maps of temperature, speed and pressure from CFD and from the surrogate for one held-out plate, and the difference between them"><figcaption><b>Figure 5.</b> The field model on a held-out plate, the one with the median error of the speed map (8.1 %). From the top: temperature rise at 1 kW, speed over the mean channel velocity, and pressure above the outlet.</figcaption></figure>
+      <p>Read the speed map for the pattern of the flow, not for local speeds in the plenums. Its error is 4.9 % along the fins but 11.3 % in the plenums, at the edges of the jets.</p>
+    </section>
+
+    <section id="d-error">
+      <h2>9. How accurate it is</h2>
+      <p>Every error quoted in this tool is measured on the 57 held-out plates, which played no part in the training or in any choice about the models. Errors are against the CFD, not against measurements.</p>
+      <div class="scroll"><table>
+        <caption><b>Table 4.</b> Held-out error in per cent. Marked plates have a Reynolds number above 2000 in an opening or a channel. The errors of the maps are relative <i>L</i><sub>2</sub> norms.</caption>
+        <thead><tr><th rowspan="2">Quantity</th><th colspan="2" class="c" id="eh-all">All</th><th colspan="2" class="c" id="eh-unmarked">Laminar range</th><th colspan="2" class="c" id="eh-marked">Marked</th></tr>
+        <tr><th class="n">median</th><th class="n">95th pct.</th><th class="n">median</th><th class="n">95th pct.</th><th class="n">median</th><th class="n">95th pct.</th></tr></thead>
+        <tbody id="errors"></tbody></table></div>
+      <figure><img src="docs/scalar-error.png" width="1086" height="661" class="mid" loading="lazy" alt="Cumulative distribution of the held-out error in thermal resistance and in pressure drop"><figcaption><b>Figure 6.</b> Share of the held-out plates whose error is below a given size, in <i>R</i><sub>th</sub> (b) and in Δ<i>p</i> (c). The dotted line is the 95th percentile.</figcaption></figure>
+      <p>As a further check, the model was compared with 11 laminar CFD solutions of eight designs made before the study was drawn. It differs from them by −2.3 to +3.1 % in <i>R</i><sub>th</sub> and −2.0 to +2.0 % in Δ<i>p</i>.</p>
+    </section>
+
+    <section id="d-warn">
+      <h2>10. What the warnings mean</h2>
+      <dl>
+        <dt>Outside the sampled design space</dt><dd>A value lies beyond Table 1, or the mean channel Reynolds number is above 2000. No error can be quoted.</dd>
+        <dt>Beyond the laminar limit</dt><dd>The Reynolds number exceeds 2000 in the opening or in the fullest channel. The real jet in the plenum would be turbulent, but the CFD is laminar. The quoted errors are those of the marked plates.</dd>
+        <dt>Thinly sampled here</dt><dd>The nearest training plate is farther away than is usual among the training plates, or the channels are faster than nearly all of them. The quoted errors may be too small.</dd>
+        <dt>Outside the plates the model was fitted on</dt><dd>Every slider is in range, but Π is smaller or larger than in any training plate. No error can be quoted.</dd>
+      </dl>
+    </section>
+
+    <section id="d-choose">
+      <h2>11. Choosing a design with it</h2>
+      <p>A held-out error describes designs scattered over the whole space. The best design does not lie there. Searching for the lowest resistance or pumping power leads to corners, mostly the thinnest and tallest fins on the thinnest base, where few training plates lie.</p>
+      <p>To measure what that costs, 16 optimised designs from 10 problems were solved with CFD. In <i>R</i><sub>th</sub> the model was as good as on the held-out plates. In Δ<i>p</i> the median error was 3.6 % instead of 1.0 %, and the largest 9.4 % instead of 4.8 %. The model was too high in 13 of the 16. Neither the “thinly sampled” warning nor the Π warning singled out the large errors.</p>
+      <figure><img src="docs/optima.png" width="1633" height="661" loading="lazy" alt="Error in thermal resistance and pressure drop at held-out plates and at optimised designs, and what the plate adds to the pressure drop of its unit cell"><figcaption><b>Figure 7.</b> The model at optimised designs. (a), (b) Distribution of the error at 16 solved optima and at the 57 held-out plates. (c) What the plate adds to the pressure drop of its unit cell: training plates (dots), optima as solved (filled circles) and as predicted (triangles).</figcaption></figure>
+      <p><b>In practice:</b> use the tool to narrow the choice, then solve the chosen design with CFD before relying on its numbers.</p>
+    </section>
+
+    <section id="d-limits">
+      <h2>12. Limits</h2>
+      <ul>
+        <li>Nothing here has been compared with a measurement or with a second solver.</li>
+        <li>The results hold for one template only: this footprint and plenum length, centred openings as high as the fins, copper, water or PG25, and heat spread evenly over the finned area. Hot spots and off-centre openings are not covered.</li>
+        <li>In 57 of the 191 plates the opening is beyond a Reynolds number of 2000, where the laminar solution may not be right.</li>
+        <li>Coolant properties are taken at the inlet temperature and do not change along a channel.</li>
+        <li>The tool does not check boiling, pressure limits, or whether a fin can be made.</li>
+      </ul>
+      <p class="source">The software and the manuscript were prepared with an AI assistant (Claude, Anthropic) under the author's direction. The flow solutions are computed by OpenFOAM, and the models are fitted to those solutions.</p>
+    </section>
+
+    <section id="d-refs">
+      <h2>References</h2>
+      <ol class="refs">
+        <li id="r1">The OpenFOAM Foundation. <a href="https://openfoam.org/release/12/" target="_blank" rel="noopener">OpenFOAM 12</a>, 2024.</li>
+        <li id="r2">I. H. Bell, J. Wronski, S. Quoilin, V. Lemort. Pure and pseudo-pure fluid thermophysical property evaluation and the open-source thermophysical property library CoolProp. <i>Ind. Eng. Chem. Res.</i> 53(6):2498–2508, 2014. <a href="https://doi.org/10.1021/ie4033999" target="_blank" rel="noopener">doi:10.1021/ie4033999</a></li>
+        <li id="r3">F. P. Incropera, D. P. DeWitt, T. L. Bergman, A. S. Lavine. <i>Fundamentals of Heat and Mass Transfer</i>, 6th ed. Wiley, 2007.</li>
+        <li id="r4">R. K. Shah, A. L. London. Rectangular ducts. In <i>Laminar Flow Forced Convection in Ducts</i>, 196–222. Academic Press, 1978. <a href="https://doi.org/10.1016/B978-0-12-020051-1.50012-7" target="_blank" rel="noopener">doi:10.1016/B978-0-12-020051-1.50012-7</a></li>
+        <li id="r5">Y. S. Muzychka, M. M. Yovanovich. Pressure drop in laminar developing flow in noncircular ducts: a scaling and modeling approach. <i>J. Fluids Eng.</i> 131(11):111105, 2009. <a href="https://doi.org/10.1115/1.4000377" target="_blank" rel="noopener">doi:10.1115/1.4000377</a></li>
+        <li id="r6">I. B. Celik, U. Ghia, P. J. Roache, C. J. Freitas, H. Coleman, P. E. Raad. Procedure for estimation and reporting of uncertainty due to discretization in CFD applications. <i>J. Fluids Eng.</i> 130(7):078001, 2008. <a href="https://doi.org/10.1115/1.2960953" target="_blank" rel="noopener">doi:10.1115/1.2960953</a></li>
+        <li id="r7">M. D. McKay, R. J. Beckman, W. J. Conover. Comparison of three methods for selecting values of input variables in the analysis of output from a computer code. <i>Technometrics</i> 21(2):239–245, 1979. <a href="https://doi.org/10.1080/00401706.1979.10489755" target="_blank" rel="noopener">doi:10.1080/00401706.1979.10489755</a></li>
+        <li id="r8">C. E. Rasmussen, C. K. I. Williams. <i>Gaussian Processes for Machine Learning</i>. MIT Press, 2006. <a href="https://doi.org/10.7551/mitpress/3206.001.0001" target="_blank" rel="noopener">doi:10.7551/mitpress/3206.001.0001</a></li>
+        <li id="r9">F. Pedregosa et al. Scikit-learn: Machine learning in Python. <i>J. Mach. Learn. Res.</i> 12(85):2825–2830, 2011.</li>
+        <li id="r10">Z. Li, N. Kovachki, K. Azizzadenesheli, B. Liu, K. Bhattacharya, A. Stuart, A. Anandkumar. Fourier neural operator for parametric partial differential equations, 2020. <a href="https://arxiv.org/abs/2010.08895" target="_blank" rel="noopener">arXiv:2010.08895</a></li>
+        <li id="r11">PhysicsNeMo Contributors. <a href="https://github.com/NVIDIA/physicsnemo" target="_blank" rel="noopener">NVIDIA PhysicsNeMo</a>, version 2.3.0, 2023.</li>
+      </ol>
+      <p class="dim small">Developed by Arif Hossain<br>© 2027 Arif Hossain. All rights reserved.</p>
+    </section>
+  </article>
+</div>
+
+<script src="models/plate_scalar.js"></script>
+<script src="plate.js"></script>
+<script src="fno.js"></script>
+<script>
+(function () {
+  "use strict";
+  // The address of models/plate_field.bin in a GitHub repository, to read the field network from there.
+  // Empty: the page reads the copy beside it, and a page opened from the disk the text copy beside it.
+  const FIELD_URL = "";
+
+  const $ = (id) => document.getElementById(id);
+  const D = window.SWB_DATA && window.SWB_DATA.plate;
+  if (!D) {
+    $("banner").className = "banner warn";
+    $("banner").textContent = "The models of this page are missing. scripts/dev_web_export.py writes them into web/models/.";
+    return;
+  }
+  const model = new SWB.PlateModel(D), fmtG = SWB.fmtG;
+  const GROUP_TEXT = { unmarked: "inside the laminar range", marked: "beyond the laminar limit" };
+  const round = (v, digits) => Number(v.toFixed(digits));
+
+  // ------------------------------------------------------------------------------------------- the sliders
+  // as the Explore tab of the desktop tool has them: every value moves in the steps of its slider
+  const SLIDERS = [
+    ["design", "w_c_mm", "Channel width", "mm", 3], ["design", "t_f_mm", "Fin thickness", "mm", 3],
+    ["design", "h_f_mm", "Fin height", "mm", 2], ["design", "t_b_mm", "Base thickness", "mm", 2],
+    ["design", "opening_mm", "Width of each opening", "mm", 1],
+    ["operating", "power_W", "Heat load", "W", 0], ["operating", "flow_lpm", "Coolant flow", "L/min", 2],
+    ["operating", "T_in_C", "Inlet temperature", "°C", 1],
+  ];
+  const sliders = {};
+  for (const [where, key, text, unit, decimals] of SLIDERS) {
+    const spec = key === "power_W" ? D.power : D.sliders[key];
+    const box = document.createElement("div");
+    box.className = "slider";
+    box.innerHTML = `<label for="s-${key}">${text}</label><span class="value" id="t-${key}"></span>` +
+      `<input type="range" id="s-${key}" min="0" max="${spec.steps}" step="1">`;
+    $(where).appendChild(box);
+    const input = box.querySelector("input");
+    const s = sliders[key] = {
+      input, spec, unit, decimals,
+      // the inlet temperature takes the temperatures the coolant properties were tabulated at
+      at: (i) => (key === "T_in_C" ? D.props.T_C[i] : round(spec.lo + (spec.hi - spec.lo) * i / spec.steps, 4)),
+      value: () => s.at(Number(input.value)),
+      set: (v) => { input.value = Math.round(Math.min(1, Math.max(0, (v - spec.lo) / (spec.hi - spec.lo))) * spec.steps); },
+      show: (v) => {
+        $("t-" + key).textContent = `${(v === undefined ? s.value() : v).toFixed(decimals)} ${unit}`;
+        input.style.setProperty("--fill", (100 * Number(input.value) / spec.steps) + "%");
+      },
+    };
+    s.set(D.start[key]);
+    input.addEventListener("input", changed);
+    if (key === "power_W") {
+      const rule = document.createElement("label");
+      rule.className = "check";
+      rule.innerHTML = `<input type="checkbox" id="rule" checked><span>Flow follows ${fmtG(D.design_flow_lpm_per_kw)} L/min per kW</span>`;
+      $(where).appendChild(rule);
+      rule.querySelector("input").addEventListener("change", changed);
+    }
+  }
+  for (const name of D.coolants) $("coolant").add(new Option((D.coolant_text[name] || name).split(" (")[0], name));
+  $("coolant").value = D.start.coolant;
+  $("coolant").addEventListener("change", changed);
+
+  function request() {
+    const req = {};
+    for (const key of ["w_c_mm", "t_f_mm", "h_f_mm", "t_b_mm", "opening_mm", "flow_lpm", "T_in_C"]) req[key] = sliders[key].value();
+    req.power_W = round(sliders.power_W.value(), 1);
+    const follow = $("rule").checked;
+    sliders.flow_lpm.input.disabled = follow;
+    if (follow) {
+      req.flow_lpm = round(D.design_flow_lpm_per_kw * req.power_W / 1000.0, 4);
+      sliders.flow_lpm.set(req.flow_lpm);
+    }
+    req.coolant = $("coolant").value;
+    for (const key of Object.keys(sliders)) sliders[key].show(key === "flow_lpm" ? req.flow_lpm : undefined);
+    return req;
+  }
+
+  // ------------------------------------------------------------------------------------------- the numbers
+  let current = null;  // the design on screen: its request and what the parameter model gives for it
+
+  function showNumbers(req, r) {
+    const k = r.kpis, at = r.at_power, d = r.derived, flags = r.flags, group = GROUP_TEXT[r.group];
+    const outside = flags.extrapolation, headOut = flags.head_outside, withdrawn = flags.errors_withdrawn;
+    const err = (m) => {
+      if (outside) return "outside the sampled design space: no held-out error applies";
+      if (headOut) return "outside the plates the model was fitted on: no held-out error applies";
+      if (!m.held_out_n) return `no held-out plates ${group}: no error can be quoted`;
+      return `Held-out error: median ${m.held_out_median_pct.toFixed(1)} %, 95th percentile ${m.held_out_p95_pct.toFixed(1)} %`;
+    };
+    const rth = k.r_th_K_per_W, dp = k.dp_Pa, fmax = k.flow_rel_max, fmin = k.flow_rel_min;
+    const band = rth.value * at.power_W * (rth.held_out_p95_pct || 0) / 100;
+    $("v-tmax").textContent = `${at.T_max_C.toFixed(1)} °C`;
+    $("n-tmax").textContent = `at ${at.power_W.toFixed(0)} W` + (withdrawn ? "" : `; ±${band.toFixed(1)} K from the 95th-percentile R_th error`);
+    $("v-rth").textContent = `${rth.value.toFixed(4)} K/W`;
+    $("n-rth").textContent = `${k.r_th_ratio.value.toFixed(3)} of its unit cell.  ` + err(rth);
+    $("v-dp").textContent = dp.value >= 1000 ? `${(dp.value / 1000).toFixed(2)} kPa` : `${dp.value.toFixed(0)} Pa`;
+    $("n-dp").textContent = `${k.dp_ratio.value.toFixed(2)} times its unit cell.  ` + err(dp);
+    $("v-split").textContent = `${fmin.value.toFixed(2)} to ${fmax.value.toFixed(2)}`;
+    $("n-split").textContent = "of an equal share: emptiest and fullest channel.  " + (withdrawn || !fmax.held_out_n ? err(fmax)
+      : `Held-out 95th-percentile error ${fmin.held_out_p95_pct.toFixed(1)} % and ${fmax.held_out_p95_pct.toFixed(1)} %`);
+
+    const quoted = `The errors quoted are those of the ${rth.held_out_n} held-out CFD plates of this study ${group}.`;
+    const notes = [], headNote = "Outside the plates the model was fitted on in one of its inputs, so no held-out error " +
+      "applies:  " + flags.head_outside_reason + ".  A CFD check is advisable.";
+    let warn = true;
+    if (outside) {
+      notes.push("Outside the sampled design space, so no held-out error applies:  " + flags.reasons.join(";  ") + ".");
+      if (headOut) notes.push(headNote);
+    } else {
+      if (headOut) notes.push(headNote);
+      if (flags.beyond_laminar) notes.push("Beyond the laminar limit:  " + flags.beyond_laminar_reason + (headOut ? "" : "  " + quoted));
+      if (flags.sparse) {
+        notes.push(headOut ? "Thinly sampled here:  " + flags.sparse_reason + "."
+          : "Thinly sampled here, so the errors quoted may be too small:  " + flags.sparse_reason + ".  A CFD check is advisable.");
+      }
+      warn = notes.length > 0;
+      if (!warn) notes.push("Inside the sampled design space and inside the laminar range.  " + quoted);
+    }
+    $("banner").className = warn ? "banner warn" : "banner";
+    $("banner").textContent = notes.join("  ");
+    const flux = at.power_W / (d.W_eff_mm * D.plate.L_mm) * 100;
+    $("derived").textContent =
+      `${d.n_channels} channels at a pitch of ${d.pitch_mm.toFixed(2)} mm  ·  Re ${d.Re.toFixed(0)} in the mean channel, ` +
+      `${d.Re_fullest.toFixed(0)} in the fullest  ·  openings ${d.opening_mm.toFixed(1)} mm, Re ${d.Re_opening.toFixed(0)}  ·  ` +
+      `opening head over unit-cell Δp ${fmtG(d.head_over_dp, 3)}  ·  ${flux.toFixed(1)} W/cm²  ·  coolant out ` +
+      `${at.coolant_out_C.toFixed(1)} °C  ·  pumping power ${(at.pumping_W * 1000).toFixed(1)} mW`;
+  }
+
+  // the steps of the documentation, worked through for the design on screen
+  const sig = (v, n = 3) => (Math.abs(v) >= 1000 ? v.toFixed(0) : v.toPrecision(n));
+  function showWorked(req, r) {
+    const d = r.d, k = r.kpis, D0 = D.plate, ucdp = k.dp_Pa.value / k.dp_ratio.value, ucr = k.r_th_K_per_W.value / k.r_th_ratio.value;
+    const rows = [
+      ["Channels", `N = ${fmtG(D0.W_mm)} / (${fmtG(req.w_c_mm)} + ${fmtG(req.t_f_mm)}), rounded`, `${d.n_channels}`],
+      ["Mean channel velocity", "U = Q / (N w<sub>c</sub> h<sub>f</sub>)", `${sig(d.u_mean)} m/s`],
+      ["Channel Reynolds number", "Re = ρ U d<sub>h</sub> / μ, with " + `d<sub>h</sub> = ${sig(d.d_h * 1e3)} mm`, d.Re.toFixed(0)],
+      ["Unit cell, step 1", "Gaussian processes of the eight inputs", `${sig(ucr * 1000)} K/kW, ${sig(ucdp)} Pa`],
+      ["Velocity in the opening", "U<sub>o</sub> = Q / (b h<sub>f</sub>)", `${sig(d.v_opening)} m/s`],
+      ["Group Π", `½ ρ U<sub>o</sub>² / Δp<sub>uc</sub> = ${sig(d.head_open)} / ${sig(ucdp)}`, sig(d.head_open / ucdp)],
+      ["Plate over unit cell, step 2", "Gaussian processes of the ten inputs", `${k.r_th_ratio.value.toFixed(3)} in R<sub>th</sub>, ${k.dp_ratio.value.toFixed(3)} in Δp`],
+      ["Thermal resistance", `${sig(ucr * 1000, 4)} × ${k.r_th_ratio.value.toFixed(3)}`, `${sig(k.r_th_K_per_W.value * 1000)} K/kW`],
+      ["Pressure drop", `${sig(ucdp, 4)} × ${k.dp_ratio.value.toFixed(3)}`, `${sig(k.dp_Pa.value)} Pa`],
+      ["Peak base temperature", `T<sub>in</sub> + R<sub>th</sub> P = ${req.T_in_C.toFixed(1)} + ${k.r_th_K_per_W.value.toFixed(4)} × ${r.at_power.power_W.toFixed(0)}`, `${r.at_power.T_max_C.toFixed(1)} °C`],
+      ["Coolant outlet temperature", "T<sub>in</sub> + P / (ρ c<sub>p</sub> Q)", `${r.at_power.coolant_out_C.toFixed(1)} °C`],
+      ["Pumping power", "Q Δp", `${sig(r.at_power.pumping_W * 1000)} mW`],
+    ];
+    $("worked").innerHTML = rows.map((c) => `<tr><td>${c[0]}</td><td>${c[1]}</td><td class="n">${c[2]}</td></tr>`).join("");
+  }
+  (function errorTable() {
+    const M = D.metrics, F0 = D.field ? D.field.metrics : {}, groups = ["all", "unmarked", "marked"];
+    const rows = [["Thermal resistance R<sub>th</sub>", M.r_th_K_per_W], ["Pressure drop Δp", M.dp_Pa], ["Share of the fullest channel", M.flow_rel_max],
+      ["Share of the emptiest channel", M.flow_rel_min], ["Temperature map", F0.base_theta], ["Pressure map", F0.mid_p], ["Speed map", F0.mid_speed]];
+    $("errors").innerHTML = rows.filter((x) => x[1]).map(([name, m]) => `<tr><td>${name}</td>` +
+      groups.map((g) => `<td class="n">${m[g].median_pct.toFixed(1)}</td><td class="n">${m[g].p95_pct.toFixed(1)}</td>`).join("") + "</tr>").join("");
+    for (const g of groups) $("eh-" + g).textContent += ` (${M.dp_Pa[g].n})`;
+  })();
+
+  // the page follows the address: #documentation and every #d-... or #r... part of it, or the tool
+  function showPage() {
+    const id = location.hash.slice(1), target = id && document.getElementById(id);
+    const docs = id === "documentation" || Boolean(target && $("docs").contains(target));
+    $("tool").hidden = docs; $("docs").hidden = !docs;
+    $(docs ? "tab-docs" : "tab-design").setAttribute("aria-current", "page");
+    $(docs ? "tab-design" : "tab-docs").removeAttribute("aria-current");
+    if (docs && target) target.scrollIntoView(); else window.scrollTo(0, 0);
+    if (!docs) drawMaps();
+  }
+  window.addEventListener("hashchange", showPage);
+
+  function changed() {
+    const req = request(), r = model.predict(req);
+    current = { req, r, id: (current ? current.id : 0) + 1 };
+    showNumbers(req, r);
+    showWorked(req, r);
+    askForMaps();
+  }
+
+  // --------------------------------------------------------------------------------------------- the maps
+  // light for little, dark for much: ColorBrewer YlOrRd for temperature, YlGnBu for speed and pressure
+  const WARM = ["#ffffcc", "#ffeda0", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#bd0026", "#800026"];
+  const COOL = ["#ffffd9", "#edf8b1", "#c7e9b4", "#7fcdbb", "#41b6c4", "#1d91c0", "#225ea8", "#253494", "#081d58"];
+  function table(stops) {
+    const rgb = stops.map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))), lut = new Uint8Array(256 * 3);
+    for (let q = 0; q < 256; q++) {
+      const x = q / 255 * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)), f = x - i;
+      for (let c = 0; c < 3; c++) lut[3 * q + c] = Math.round(rgb[i][c] + f * (rgb[i + 1][c] - rgb[i][c]));
+    }
+    return lut;
+  }
+  const MAPS = [{ stops: WARM, lut: table(WARM), fromZero: false }, { stops: COOL, lut: table(COOL), fromZero: true },
+                { stops: COOL, lut: table(COOL), fromZero: false }];
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  function ticks(lo, hi, about) {
+    const span = hi - lo || 1, raw = span / about, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => span / s <= about + 1) || 10 * mag;
+    const out = [], digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9 * span; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+    return { values: out, text: (v) => v.toFixed(Math.min(6, digits)) };
+  }
+
+  // One map of the whole plate: the half that was computed and its mirror image about the symmetry plane,
+  // the flow from left to right, with its axes, the ends of the fins as dashed lines and a colour bar.
+  function drawMap(canvas, f, k, value) {
+    const nx = f.nx, ny = f.ny, n = nx * ny, style = MAPS[k];
+    let lo = Infinity, hi = -Infinity;
+    const v = new Float32Array(n);
+    for (let p = 0; p < n; p++) {
+      v[p] = value(f.maps[k * n + p]);
+      if (v[p] < lo) lo = v[p];
+      if (v[p] > hi) hi = v[p];
+    }
+    if (style.fromZero) lo = Math.min(0, lo);
+    const image = new ImageData(ny, 2 * nx), lut = style.lut, scale = 255 / (hi - lo || 1);
+    for (let row = 0; row < 2 * nx; row++) {
+      const i = row < nx ? nx - 1 - row : row - nx;
+      for (let j = 0; j < ny; j++) {
+        const x = v[i * ny + j], o = 4 * (row * ny + j);
+        if (Number.isNaN(x)) continue;  // no coolant: the surface shows
+        const q = 3 * Math.max(0, Math.min(255, Math.round((x - lo) * scale)));
+        image.data[o] = lut[q]; image.data[o + 1] = lut[q + 1]; image.data[o + 2] = lut[q + 2]; image.data[o + 3] = 255;
+      }
+    }
+    const off = document.createElement("canvas");
+    off.width = ny; off.height = 2 * nx;
+    off.getContext("2d").putImageData(image, 0, 0);
+
+    const dpr = window.devicePixelRatio || 1, W = canvas.clientWidth;
+    const left = 46, top = 6, bottom = 34, right = 62, w = W - left - right;
+    const h = w * (2 * f.half_width_mm) / f.length_total_mm, H = top + h + bottom;
+    canvas.style.height = H + "px";
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const g = canvas.getContext("2d"), dim = css("--dim"), text = css("--text");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = css("--bg2");
+    g.fillRect(left, top, w, h);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(off, left, top, w, h);
+    g.strokeStyle = css("--border-strong"); g.lineWidth = 1;
+    g.strokeRect(left + 0.5, top + 0.5, w - 1, h - 1);
+    // the ends of the fins
+    g.strokeStyle = text; g.globalAlpha = 0.6; g.setLineDash([4, 3]);
+    for (const y of [f.plenum_mm, f.length_total_mm - f.plenum_mm]) {
+      const x = left + Math.round(y / f.length_total_mm * w) + 0.5;
+      g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + h); g.stroke();
+    }
+    g.setLineDash([]); g.globalAlpha = 1;
+    // axes
+    g.fillStyle = dim; g.strokeStyle = dim; g.font = "9pt " + css("--font");
+    g.textAlign = "center"; g.textBaseline = "top";
+    const along = ticks(0, f.length_total_mm, 7);
+    for (const t of along.values) {
+      const x = left + t / f.length_total_mm * w;
+      g.beginPath(); g.moveTo(x, top + h); g.lineTo(x, top + h + 4); g.stroke();
+      g.fillText(along.text(t), x, top + h + 5);
+    }
+    g.fillText("along the flow [mm]", left + w / 2, top + h + 19);
+    g.textAlign = "right"; g.textBaseline = "middle";
+    const across = ticks(-f.half_width_mm, f.half_width_mm, 5);
+    for (const t of across.values) {
+      const y = top + h / 2 - t / (2 * f.half_width_mm) * h;
+      g.beginPath(); g.moveTo(left - 4, y); g.lineTo(left, y); g.stroke();
+      g.fillText(across.text(t), left - 6, y);
+    }
+    g.save();
+    g.translate(10, top + h / 2); g.rotate(-Math.PI / 2);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("across the plate [mm]", 0, 0);
+    g.restore();
+    // the colour bar, 13 px wide
+    const bx = left + w + 8, grad = g.createLinearGradient(0, top + h, 0, top);
+    style.stops.forEach((c, i) => grad.addColorStop(i / (style.stops.length - 1), c));
+    g.fillStyle = grad; g.fillRect(bx, top, 13, h);
+    g.strokeStyle = css("--border-strong"); g.strokeRect(bx + 0.5, top + 0.5, 12, h - 1);
+    g.fillStyle = dim; g.strokeStyle = dim; g.textAlign = "left"; g.textBaseline = "middle";
+    const bar = ticks(lo, hi, 5);
+    for (const t of bar.values) {
+      const y = top + h - (t - lo) / (hi - lo || 1) * h;
+      g.beginPath(); g.moveTo(bx + 13, y); g.lineTo(bx + 16, y); g.stroke();
+      g.fillText(bar.text(t), bx + 19, Math.min(top + h - 5, Math.max(top + 5, y)));
+    }
+  }
+
+  let shown = null;  // the maps on screen: the design they belong to and the maps themselves
+  function drawMaps() {
+    if (!shown || $("tool").hidden) return;  // a hidden page has no width to draw in
+    const { f, req, r } = shown;
+    drawMap($("map-0"), f, 0, (x) => req.T_in_C + x * r.at_power.power_W);
+    drawMap($("map-1"), f, 1, (x) => x * r.derived.u_mean);
+    drawMap($("map-2"), f, 2, (x) => x);
+    if (r.flags.errors_withdrawn) {
+      $("map-note").textContent = `No held-out error applies to these maps: ${r.flags.errors_withdrawn_reason}.`;
+    } else {
+      const names = { base_theta: "temperature", mid_speed: "speed", mid_p: "pressure" };
+      $("map-note").textContent = `Field model, held-out error of each map for plates ${GROUP_TEXT[r.group]}, median / 95th ` +
+        "percentile of the relative L2 norm: " + Object.entries(f.held_out).map(([key, m]) =>
+          `${names[key] || key} ${m.median_pct.toFixed(1)} / ${m.p95_pct.toFixed(1)} %`).join("; ") + ". Dashed lines: the ends of the fins.";
+    }
+  }
+  let resizing = 0;
+  window.addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(drawMaps, 100); });
+
+  // The field network runs in a thread of its own, so that the sliders stay free while a map is computed.
+  // The thread is started from the text of fno.js, which also works for a page opened from the disk.
+  const F = D.field && D.field.manifest;
+  let worker = null, ready = false, busy = false, waiting = 0, timer = 0, direct = null;
+
+  function askForMaps() {
+    if (!ready) return;
+    clearTimeout(timer);
+    timer = setTimeout(sendMaps, 150);
+    if (shown && shown.id !== current.id) $("map-state").textContent = "The maps are those of the design before; they follow once the sliders rest.";
+  }
+
+  function sendMaps() {
+    if (!ready || !current) return;
+    if (busy) { waiting = 1; return; }
+    const job = current, { geom, scal } = model.fieldInputs(job.r);
+    busy = true;
+    if (worker) worker.postMessage({ type: "run", id: job.id, geom, scal });
+    else setTimeout(() => {
+      const t0 = performance.now(), out = SWB.fno.plateShapes(direct, F, geom, scal);
+      mapsDone(job.id, out, performance.now() - t0);
+    }, 0);
+    sendMaps.jobs = sendMaps.jobs || new Map();
+    sendMaps.jobs.set(job.id, { job, geom });
+  }
+
+  function mapsDone(id, out, ms) {
+    const { job, geom } = sendMaps.jobs.get(id);
+    sendMaps.jobs.delete(id);
+    busy = false;
+    shown = { id, req: job.req, r: job.r, f: model.fieldMaps(out, geom, job.r) };
+    drawMaps();
+    $("map-state").textContent = current.id === id
+      ? `Computed in this browser in ${(ms / 1000).toFixed(1)} s by the network PhysicsNeMo ${F.versions.physicsnemo} trained ` +
+        `(${F.n_params.toLocaleString("en-US")} parameters).`
+      : "The maps are those of the design before; they follow once the sliders rest.";
+    if (waiting || current.id !== id) { waiting = 0; sendMaps(); }
+  }
+
+  function script(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = resolve; s.onerror = () => reject(new Error("cannot read " + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function weights() {
+    const read = async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${url}: ${response.status}`);
+      return response.arrayBuffer();
+    };
+    if (FIELD_URL) { try { return await read(FIELD_URL); } catch (e) { /* the copy beside the page */ } }
+    if (location.protocol !== "file:") { try { return await read("models/" + F.weights); } catch (e) { /* the text copy */ } }
+    await script("models/plate_field.b64.js");
+    const text = atob(window.SWB_DATA.plateFieldB64), bytes = new Uint8Array(text.length);
+    window.SWB_DATA.plateFieldB64 = null;
+    for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  async function startField() {
+    if (!F) { $("map-note").textContent = D.field_note || "This study has no field model; only the numbers are shown."; return; }
+    $("map-note").textContent = `Reading the field network (${(F.bytes / 1e6).toFixed(1)} MB).`;
+    const t0 = performance.now(), buffer = await weights();
+    try {
+      const source = "const lib = (" + SWB.fno.source + ")();\nlet net = null, manifest = null;\n" +
+        "onmessage = (e) => { const m = e.data;\n" +
+        "  if (m.type === 'init') { manifest = m.manifest; net = new lib.FNO2D(manifest, m.buffer); postMessage({ type: 'ready' }); }\n" +
+        "  else { const t0 = performance.now(), out = lib.plateShapes(net, manifest, m.geom, m.scal);\n" +
+        "         postMessage({ type: 'done', id: m.id, out, ms: performance.now() - t0 }, [out.buffer]); } };\n";
+      worker = new Worker(URL.createObjectURL(new Blob([source], { type: "text/javascript" })));
+      await new Promise((resolve, reject) => {
+        worker.onmessage = (e) => { if (e.data.type === "ready") resolve(); };
+        worker.onerror = (e) => reject(new Error(e.message || "the thread of the network failed"));
+        const copy = buffer.slice(0);
+        worker.postMessage({ type: "init", manifest: F, buffer: copy }, [copy]);
+      });
+      worker.onmessage = (e) => mapsDone(e.data.id, e.data.out, e.data.ms);
+      worker.onerror = (e) => { $("map-state").textContent = "The field network stopped: " + (e.message || "unknown fault"); };
+    } catch (e) {
+      worker = null;  // no thread of its own here: the network runs between two repaints of the page
+      direct = new SWB.fno.FNO2D(F, buffer);
+    }
+    ready = true;
+    $("map-state").textContent = `Field network read in ${((performance.now() - t0) / 1000).toFixed(1)} s.`;
+    sendMaps();
+  }
+
+  // ------------------------------------------------------------------------------------------------ start
+  $("study").textContent = `Full plate  ·  study ${D.study}  ·  ${D.n_train} training plates, ${D.n_held_out} held out`;
+  $("about").textContent =
+    `What this page is. Predictions of surrogate models trained on ${D.n_train} laminar CFD solutions of one plate ` +
+    `template: ${fmtG(D.plate.W_mm)} mm by ${fmtG(D.plate.L_mm)} mm of ${D.plate.solid}, straight channels between two plenums of ` +
+    `${fmtG(D.plate.plenum_mm)} mm, centred openings as high as the fins, the heat spread over the finned area. The numbers ` +
+    `come from Gaussian processes (scikit-learn ${D.versions.sklearn}), the maps from a Fourier neural operator trained with ` +
+    `PhysicsNeMo ${D.versions.physicsnemo}; both are evaluated in this browser, and nothing is sent anywhere. The CFD behind ` +
+    "them has been compared with no measurement, and nothing here is a validated design.";
+  changed();
+  showPage();
+  startField().catch((e) => {
+    $("map-note").textContent = "The maps need the field network, which could not be read: " + (e && e.message ? e.message : e) + ".";
+    $("map-state").textContent = "";
+  });
+})();
+</script>
+</body>
+</html>

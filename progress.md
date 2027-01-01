@@ -14,6 +14,7 @@ Status log for the website. Newest first. Move finished items out of "Open items
 ## Log
 ### 1 January 2027
 - Added the My AI Lab page and menu item, with the Catalyst Spray-Drying Twin as the first tool, published with a copyright notice.
+- Added the Cold Plate Surrogate Workbench as the second lab tool, with a Documentation tab.
 - Arif updated the patent figure to 18+.
 
 ### 31 December 2026

@@ -13,7 +13,7 @@ Lasting decisions and preferences for this website. Keep it short and replace li
 - Name on the site: "Arif Hossain, Ph.D."
 - Design direction: bold and visual, modern engineering, executive. He chose the "Flow field" design (option D) and turned down the plainer first round.
 - "My AI Lab" sits beside Gallery in the menu. He plans to add many tools over time.
-- Lab tools keep his content. The credit line reads "Developed by Arif Hossain", followed by a copyright notice. He chose to publish the full tool with that notice, knowing that browser code can be copied. The spray-drying reference case is an illustrative example.
+- Lab tools keep his content. The credit line reads "Developed by Arif Hossain", followed by a copyright notice. He chose to publish the full tool with that notice, knowing that browser code can be copied. The spray-drying reference case is an illustrative example. The cold plate tool is a CFD-trained surrogate (Gaussian processes and a Fourier neural operator), not a PINN; its panel with a desktop command and the 22 MB text copy of the weights are left out of the website copy. Its Documentation tab is based on his manuscript (December 2026).
 - He likes to see examples before layout changes.
 
 ## Facts
