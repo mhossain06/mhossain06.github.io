@@ -171,6 +171,19 @@ a:hover { color: var(--ink); }
 .contact-grid h2 { font-family: var(--head); font-weight: 600; font-size: 32px; line-height: 1.1; margin-bottom: 10px; }
 .contact-grid li a { display: inline-block; padding: 7px 0; font-weight: 600; }
 
+/* My AI Lab */
+.tool { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px 48px; align-items: center; border-top: 3px solid var(--ink); padding-top: 32px; }
+.tool + .tool { margin-top: 84px; }
+.tool img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.tool h3 { font-family: var(--head); font-weight: 700; font-size: clamp(36px, 3.4vw, 48px); line-height: 1; margin-bottom: 14px; }
+.tool-text ul { list-style: square; padding-left: 20px; margin-top: 14px; }
+.tool-text li { padding-left: 4px; margin-top: 6px; }
+.tool .btn--main:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+.tool-more { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+.tool figure { margin: 0; }
+.tool figcaption { margin-top: 10px; font-size: 17px; color: var(--muted); }
+.tool-note { grid-column: 1 / -1; background: var(--teal-pale); color: #07312b; padding: 16px 20px; font-size: 17px; }
+
 /* Call to action and footer */
 .cta { background: var(--navy-2); color: #e9f0f5; }
 .cta .wrap { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; }
@@ -185,13 +198,7 @@ a:hover { color: var(--ink); }
 .site-footer li a { display: inline-block; padding: 10px 0; }
 .copyright { flex-basis: 100%; font-size: 16px; color: #a9bac9; }
 
-@media (max-width: 860px) {
-  .research-entry-inner, .gallery-grid, .awards-groups, .gallery-card--banner { grid-template-columns: minmax(0, 1fr); }
-  .gallery-media, .gallery-card--banner .gallery-media { height: auto; }
-  .gallery-media img { height: auto; max-height: 460px; }
-}
-@media (max-width: 760px) {
-  body { font-size: 18px; }
+@media (max-width: 880px) {
   .js .menu-btn { display: block; }
   .js .site-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--navy-2); padding: 8px var(--pad) 16px; }
   .js .site-nav.open { display: block; }
@@ -199,6 +206,14 @@ a:hover { color: var(--ink); }
   .js .site-nav ul { flex-direction: column; gap: 0; }
   .js .site-nav a { padding: 12px 0; }
   .js .site-nav a[aria-current] { border-color: transparent; color: var(--amber); }
+}
+@media (max-width: 860px) {
+  .research-entry-inner, .gallery-grid, .awards-groups, .gallery-card--banner, .tool, .tool-more { grid-template-columns: minmax(0, 1fr); }
+  .gallery-media, .gallery-card--banner .gallery-media { height: auto; }
+  .gallery-media img { height: auto; max-height: 460px; }
+}
+@media (max-width: 760px) {
+  body { font-size: 18px; }
   .pub-year-group { grid-template-columns: minmax(0, 1fr); }
   .career dl { grid-template-columns: 104px minmax(0, 1fr); gap: 11px 14px; font-size: 18px; }
 }

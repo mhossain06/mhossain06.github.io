@@ -9,9 +9,11 @@ Lasting decisions and preferences for this website. Keep it short and replace li
 - No photo of him on the site.
 - No dark mode switch. Dark navy sections are part of the design.
 - No contact form. Visitors use email: arifme06@gmail.com.
-- Keep the patent figure at "15+ patents filed".
+- Patent figure: "18+ patents filed" (Arif changed it himself on 1 January 2027).
 - Name on the site: "Arif Hossain, Ph.D."
 - Design direction: bold and visual, modern engineering, executive. He chose the "Flow field" design (option D) and turned down the plainer first round.
+- "My AI Lab" sits beside Gallery in the menu. He plans to add many tools over time.
+- Lab tools keep his content. The credit line reads "Developed by Arif Hossain", followed by a copyright notice. He chose to publish the full tool with that notice, knowing that browser code can be copied. The spray-drying reference case is an illustrative example.
 - He likes to see examples before layout changes.
 
 ## Facts

@@ -12,6 +12,10 @@ Status log for the website. Newest first. Move finished items out of "Open items
 - [ ] Optional: delete unused images `img/arif-hossain.jpg` and `img/gallery-gif-turbulent-jet.gif`.
 
 ## Log
+### 1 January 2027
+- Added the My AI Lab page and menu item, with the Catalyst Spray-Drying Twin as the first tool, published with a copyright notice.
+- Arif updated the patent figure to 18+.
+
 ### 31 December 2026
 - Key numbers on the home page count up when they scroll into view.
 - New headline and shorter description on the home page. Added `CLAUDE.md`, `memory.md`, `progress.md` and `_config.yml`.

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My AI Lab — Arif Hossain, Ph.D.</title>
+  <meta name="description" content="Engineering tools by Arif Hossain that run in your browser: process simulators and calculators for thermofluids, sprays and mixing."/>
+  <link rel="canonical" href="https://mhossain06.github.io/lab.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="My AI Lab — Arif Hossain, Ph.D."/>
+  <meta property="og:description" content="Engineering tools by Arif Hossain that run in your browser: process simulators and calculators for thermofluids, sprays and mixing."/>
+  <meta property="og:url" content="https://mhossain06.github.io/lab.html"/>
+  <meta property="og:image" content="https://mhossain06.github.io/img/share.jpg"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="theme-color" content="#040e22"/>
+  <link rel="stylesheet" href="css/site.css"/>
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="banner banner--page dark">
+  <header class="site-header">
+    <div class="wrap">
+      <a href="index.html" class="site-name">Arif Hossain, Ph.D.</a>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="publications.html">Publications</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="lab.html" aria-current="page">My AI Lab</a></li>
+        <li><a href="awards.html">Awards</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      </nav>
+    </div>
+  </header>
+  <img class="banner-img" src="img/hero-lab.jpg" alt="" width="2200" height="1228" style="object-position: center 45%"/>
+  <div class="banner-text wrap">
+    <h1>My AI Lab</h1>
+    <p class="lead">Engineering tools I have built that run in your browser. There is nothing to install, and more are on the way.</p>
+  </div>
+</div>
+<main id="main">
+<section class="section" id="simulation-tools">
+  <div class="wrap">
+    <h2 class="h2">Simulation tools</h2>
+
+    <!-- To add a tool, copy this whole <article> block. See CLAUDE.md. -->
+    <article class="tool" id="spray-drying">
+      <div class="tool-shot">
+        <a href="lab/spray-drying/" target="_blank" rel="noopener"><img src="img/lab-spray-drying-flowsheet.jpg" alt="Flowsheet of the Catalyst Spray-Drying Twin: slurry feed, two-fluid nozzle, drying chamber, cyclone and product, with live results" width="1600" height="956"/></a>
+      </div>
+      <div class="tool-text">
+        <h3>Catalyst Spray-Drying Twin</h3>
+        <p>Follow a catalyst slurry from feed tank to dry powder. Change the slurry, nozzle or dryer settings and the whole flowsheet recalculates.</p>
+        <ul>
+          <li>Slurry rheology and droplet size for two-fluid, pressure-swirl and rotary atomizers</li>
+          <li>Droplet drying, chamber heat and mass balance, and cyclone recovery</li>
+          <li>Product size, moisture and Geldart group</li>
+          <li>Sensitivity sweeps, uncertainty and a full calculation report with references</li>
+        </ul>
+        <div class="btns"><a class="btn btn--main" href="lab/spray-drying/" target="_blank" rel="noopener">Open the tool</a></div>
+      </div>
+      <div class="tool-more">
+        <figure><img src="img/lab-spray-drying-drying.jpg" alt="Charts of moisture, temperature and diameter against time for droplets of different sizes" loading="lazy" width="1600" height="956"/><figcaption>Drying history of each droplet size</figcaption></figure>
+        <figure><img src="img/lab-spray-drying-sizes.jpg" alt="Charts of droplet, product and fines size distributions" loading="lazy" width="1600" height="956"/><figcaption>Size distribution from nozzle to product</figcaption></figure>
+      </div>
+      <p class="tool-note">For learning and early screening. The model uses published correlations and its drying kinetics are not calibrated to measured data, so check results against a trial before using them for design. Best on a laptop or larger screen.</p>
+      <p class="tool-note">© 2027 Arif Hossain. All rights reserved. You are welcome to use this tool here. Please ask before copying, modifying or redistributing it.</p>
+    </article>
+  </div>
+</section>
+
+<section class="cta section">
+  <div class="wrap">
+    <div><h2 class="h2">Have feedback on a tool?</h2><p class="lead">Questions, corrections and ideas for new tools are welcome.</p></div>
+    <div class="btns"><a class="btn btn--main" href="mailto:arifme06@gmail.com?subject=My%20AI%20Lab">Email me</a></div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer dark">
+  <div class="wrap">
+    <a class="footer-mail" href="mailto:arifme06@gmail.com">arifme06@gmail.com</a>
+    <ul>
+      <li><a href="https://scholar.google.com/citations?user=FFW0T8QAAAAJ" target="_blank" rel="noopener">Google Scholar</a></li>
+      <li><a href="https://www.linkedin.com/in/mohammadarifhossain/" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://datacenterplaybook.com" target="_blank" rel="noopener">Data Center Playbook</a></li>
+    </ul>
+    <p class="copyright">© <span id="footer-year">2026</span> Arif Hossain. All rights reserved.</p>
+  </div>
+</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -13,6 +13,8 @@ A plain HTML, CSS and JavaScript site hosted on GitHub Pages. There is no build 
 | `research.html` | 19 projects in three groups |
 | `publications.html` | Journals, conferences, talks, posters, theses |
 | `gallery.html` | Animations and images in four groups |
+| `lab.html` | My AI Lab: one block per tool |
+| `lab/<tool>/index.html` | The tools themselves, each a standalone page |
 | `awards.html` | Awards, grants and scholarships |
 | `contact.html` | Email and profile links |
 | `css/site.css` | All styles. Colors are variables at the top |
@@ -23,13 +25,15 @@ A plain HTML, CSS and JavaScript site hosted on GitHub Pages. There is no build 
 | `_config.yml` | Keeps these notes off the published website |
 
 ## Shared parts
-The header and footer are repeated in all six HTML files. A change to the menu, email or footer links must be made in every file. The current page's menu link carries `aria-current="page"`.
+The header and footer are repeated in all seven HTML files in the main folder (not in the tools under `lab/`). A change to the menu, email or footer links must be made in every file. The current page's menu link carries `aria-current="page"`.
 
 ## Common edits
 - **Add a paper:** copy an `<article class="pub-item">` in `publications.html` into the right `pub-year-group`, newest year first. Check title, authors, year, volume and DOI against Crossref (`https://api.crossref.org/works/<DOI>`). If it is one of the three newest, update "Latest papers" in `index.html`.
 - **Add a project:** copy a `<article class="research-entry">` in `research.html` and give it a unique `id`.
 - **Add a gallery item:** copy a `<div class="gallery-card">` in `gallery.html`, with real `alt` text.
 - **Add an award:** copy a `<div class="award-card">` in `awards.html`.
+- **Add a lab tool:** save it as `lab/<short-name>/index.html`, which gives the address `/lab/<short-name>/`. Add 1600 px wide screenshots as `img/lab-<short-name>-*.jpg`, then copy an `<article class="tool">` block in `lab.html`. Keep tools self-contained, and state what the results are good for. Start new groups (Web apps, Quick calculations) as further sections. Put a copyright notice in the tool (comment at the top and under the credit line) and in its block on the Lab page. Confirm with Arif that the tool is cleared for the public before publishing.
+- **Update a lab tool:** replace its `index.html` and refresh the screenshots if the look changed.
 - **Change a key number:** edit the text in `.figures` in `index.html`, such as `<strong>1,200+</strong>`. The count-up reads it from there and always adds a `+`.
 - **Change the result viewer:** edit the `data-*` values on the buttons in `index.html`. The first button's content is also written out in the `.stage` block below it.
 
@@ -41,7 +45,7 @@ The header and footer are repeated in all six HTML files. A change to the menu, 
 - Keep banner images under about 0.5 MB.
 
 ## Before publishing
-1. Serve locally with `python3 -m http.server` and check all six pages at about 1366 px and 390 px wide.
+1. Serve locally with `python3 -m http.server` and check all seven pages at about 1366 px and 390 px wide.
 2. Check that every internal link and `#anchor` exists, no image is broken and nothing scrolls sideways.
 3. Put larger changes on a branch for Arif to review. Merge to `main` only when he approves.
 4. Check the live pages after pushing.
