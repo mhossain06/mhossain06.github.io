@@ -16,7 +16,7 @@ A plain HTML, CSS and JavaScript site hosted on GitHub Pages. There is no build 
 | `awards.html` | Awards, grants and scholarships |
 | `contact.html` | Email and profile links |
 | `css/site.css` | All styles. Colors are variables at the top |
-| `js/main.js` | Mobile menu, home page result viewer, footer year |
+| `js/main.js` | Mobile menu, home page result viewer, key number count-up, footer year |
 | `fonts/` | Barlow and Barlow Condensed, self-hosted (license in `OFL.txt`) |
 | `img/hero-*.jpg` | One banner image per page |
 | `img/share.jpg` | Preview image when the site is shared (1200 x 630) |
@@ -30,11 +30,12 @@ The header and footer are repeated in all six HTML files. A change to the menu, 
 - **Add a project:** copy a `<article class="research-entry">` in `research.html` and give it a unique `id`.
 - **Add a gallery item:** copy a `<div class="gallery-card">` in `gallery.html`, with real `alt` text.
 - **Add an award:** copy a `<div class="award-card">` in `awards.html`.
+- **Change a key number:** edit the text in `.figures` in `index.html`, such as `<strong>1,200+</strong>`. The count-up reads it from there and always adds a `+`.
 - **Change the result viewer:** edit the `data-*` values on the buttons in `index.html`. The first button's content is also written out in the `.stage` block below it.
 
 ## Style rules
 - Navy `--navy`, teal `--teal` and amber `--amber`, taken from the home banner image. Headings in Barlow Condensed, text in Barlow.
-- Square corners, no shadows, no scroll animations.
+- Square corners, no shadows, no scroll animations, except the key numbers on the home page, which count up once when they come into view.
 - White or light text on navy; dark text on teal, amber and white. Keep contrast at 4.5:1 or better.
 - Show scientific figures whole on white (`object-fit: contain`). Never crop them.
 - Keep banner images under about 0.5 MB.

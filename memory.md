@@ -5,6 +5,7 @@ Lasting decisions and preferences for this website. Keep it short and replace li
 ## Decisions by Arif
 - Home headline: "Thermofluid and Mixing Specialist".
 - Home description does not say "I am a research scientist at Dow".
+- The key numbers (publications, citations, patents) count up when a visitor scrolls to them.
 - No photo of him on the site.
 - No dark mode switch. Dark navy sections are part of the design.
 - No contact form. Visitors use email: arifme06@gmail.com.

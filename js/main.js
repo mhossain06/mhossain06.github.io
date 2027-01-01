@@ -32,6 +32,35 @@
   }));
 })();
 
+// Home page: count the key numbers up once, when they scroll into view.
+// The real numbers stay in the HTML, so they show without JavaScript
+// and for visitors who ask for reduced motion.
+(function () {
+  const nums = document.querySelectorAll('.figures strong');
+  if (!nums.length || !('IntersectionObserver' in window)) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const DURATION = 1600;
+  const final = new Map();
+  const show = (el, n) => { el.textContent = n.toLocaleString('en-US') + '+'; };
+  const obs = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    obs.unobserve(e.target);
+    const target = final.get(e.target);
+    const start = performance.now();
+    (function step(now) {
+      const t = Math.min(Math.max(now - start, 0) / DURATION, 1);
+      show(e.target, Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) requestAnimationFrame(step);
+    })(start);
+  }), { threshold: 0.6 });
+  nums.forEach(el => {
+    final.set(el, parseInt(el.textContent.replace(/\D/g, ''), 10));
+    show(el, 0);
+    obs.observe(el);
+  });
+  addEventListener('beforeprint', () => nums.forEach(el => { obs.unobserve(el); show(el, final.get(el)); }));
+})();
+
 // Footer year
 (function () {
   const y = document.getElementById('footer-year');
