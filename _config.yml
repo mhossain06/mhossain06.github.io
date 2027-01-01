@@ -1,0 +1,6 @@
+# Working notes stay in the repository but are not published on the website
+exclude:
+  - CLAUDE.md
+  - memory.md
+  - progress.md
+  - README.md
