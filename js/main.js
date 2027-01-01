@@ -1,81 +1,39 @@
-/* ============================================================
-   MAIN.JS — navigation, scroll animations
-   ============================================================ */
-
-// ---- Sticky navbar scroll effect ----
+// Mobile menu
 (function () {
+  const btn = document.querySelector('.menu-btn');
   const nav = document.getElementById('site-nav');
-  if (!nav) return;
-  let lastY = 0;
-  window.addEventListener('scroll', () => {
-    const y = window.scrollY;
-    if (y > 80) nav.classList.add('scrolled');
-    else nav.classList.remove('scrolled');
-    lastY = y;
-  }, { passive: true });
+  if (!btn || !nav) return;
+  function set(open) {
+    nav.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'Close' : 'Menu';
+  }
+  btn.addEventListener('click', () => set(!nav.classList.contains('open')));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); }
+  });
 })();
 
-// ---- Mobile menu toggle ----
+// Home page: switch between results
 (function () {
-  const toggle = document.getElementById('menu-toggle');
-  const menu = document.getElementById('nav-menu');
-  if (!toggle || !menu) return;
-  toggle.addEventListener('click', () => {
-    const open = menu.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', open);
-    toggle.innerHTML = open
-      ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>`
-      : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>`;
-  });
-  // close on link click
-  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-    menu.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>`;
+  const tabs = document.querySelectorAll('.tabs button');
+  const img = document.getElementById('stage-img');
+  if (!tabs.length || !img) return;
+  const title = document.getElementById('stage-title');
+  const text = document.getElementById('stage-text');
+  const link = document.getElementById('stage-link');
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
+    img.src = tab.dataset.src;
+    img.alt = tab.dataset.alt;
+    title.textContent = tab.dataset.title;
+    text.textContent = tab.dataset.text;
+    link.href = tab.dataset.link;
   }));
 })();
 
-// ---- Scroll fade-in observer ----
+// Footer year
 (function () {
-  const els = document.querySelectorAll('.fade-in');
-  if (!els.length) return;
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
-  }, { threshold: 0.12 });
-  els.forEach(el => obs.observe(el));
-})();
-
-// ---- Animated stat counters ----
-(function () {
-  const counters = document.querySelectorAll('[data-count]');
-  if (!counters.length) return;
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      const el = e.target;
-      const target = parseInt(el.getAttribute('data-count'), 10);
-      const suffix = el.getAttribute('data-suffix') || '';
-      let start = 0;
-      const dur = 1500;
-      const step = Math.ceil(target / (dur / 16));
-      const timer = setInterval(() => {
-        start = Math.min(start + step, target);
-        el.textContent = start + suffix;
-        if (start >= target) clearInterval(timer);
-      }, 16);
-      obs.unobserve(el);
-    });
-  }, { threshold: 0.5 });
-  counters.forEach(c => obs.observe(c));
-})();
-
-// ---- Active nav link highlighting ----
-(function () {
-  const current = location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('#nav-menu a').forEach(a => {
-    const href = a.getAttribute('href');
-    if (href === current || (current === '' && href === 'index.html')) {
-      a.classList.add('active');
-    }
-  });
+  const y = document.getElementById('footer-year');
+  if (y) y.textContent = new Date().getFullYear();
 })();

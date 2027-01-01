@@ -5,229 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Awards &amp; Honors — Arif Hossain, Ph.D.</title>
   <meta name="description" content="Awards, honors, scholarships, and research grants received by Dr. Arif Hossain in aerospace, mechanical engineering, and fluid dynamics."/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="css/tokens.css"/>
-  <link rel="stylesheet" href="css/base.css"/>
-  <link rel="stylesheet" href="css/nav.css"/>
-  <link rel="stylesheet" href="css/pages.css"/>
-  <style>
-    /* ============================================================
-       AWARDS PAGE STYLES
-       ============================================================ */
-
-    .awards-section {
-      background: var(--color-bg);
-      padding-block: clamp(var(--space-12), 8vw, var(--space-20));
-    }
-
-    /* ── Category group ── */
-    .awards-group {
-      margin-bottom: clamp(var(--space-12), 6vw, var(--space-20));
-    }
-    .awards-group-label {
-      font-size: var(--text-xs);
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--color-accent-2);
-      border-bottom: 2px solid var(--color-accent);
-      padding-bottom: var(--space-3);
-      margin-bottom: var(--space-8);
-      display: inline-block;
-    }
-
-    /* ── Award card ── */
-    .award-card {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-6);
-      padding: var(--space-6) var(--space-7);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-lg);
-      background: var(--color-surface);
-      margin-bottom: var(--space-4);
-      transition: box-shadow 0.2s ease, transform 0.2s ease;
-    }
-    .award-card:hover {
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      transform: translateY(-2px);
-    }
-
-    /* ── Logo container ── */
-    .award-logo-wrap {
-      flex-shrink: 0;
-      width: 72px;
-      height: 72px;
-      border-radius: var(--radius-md);
-      background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border: 1px solid rgba(0,0,0,0.06);
-      padding: 6px;
-    }
-    .award-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .award-logo-wrap svg {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* ── Award text ── */
-    .award-body {
-      flex: 1;
-      min-width: 0;
-    }
-    .award-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: var(--text-lg);
-      font-weight: 600;
-      color: var(--color-text);
-      margin: 0 0 var(--space-1) 0;
-      line-height: 1.35;
-    }
-    .award-meta {
-      font-size: var(--text-sm);
-      color: var(--color-text-muted);
-      margin: 0 0 var(--space-2) 0;
-    }
-    .award-org {
-      font-size: var(--text-sm);
-      font-weight: 600;
-      color: var(--color-accent);
-    }
-    .award-year {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: var(--color-accent);
-      color: #fff;
-      padding: 2px 10px;
-      border-radius: 999px;
-      margin-left: var(--space-2);
-      vertical-align: middle;
-    }
-
-    /* ── Extra-curricular note ── */
-    .awards-extracurricular {
-      background: linear-gradient(135deg, var(--color-accent) 0%, #2a5a8c 100%);
-      border-radius: var(--radius-xl);
-      padding: var(--space-10) var(--space-10);
-      color: #fff;
-      margin-top: var(--space-12);
-      position: relative;
-      overflow: hidden;
-    }
-    .awards-extracurricular::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='28' fill='none' stroke='rgba(255,255,255,0.06)' stroke-width='1'/%3E%3C/svg%3E") repeat;
-      pointer-events: none;
-    }
-    .awards-extracurricular h3 {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: var(--text-2xl);
-      font-weight: 600;
-      margin: 0 0 var(--space-4) 0;
-      color: #fff;
-    }
-    .awards-extracurricular p {
-      font-size: var(--text-base);
-      line-height: 1.7;
-      color: rgba(255,255,255,0.88);
-      margin: 0;
-      max-width: 680px;
-    }
-    .awards-extracurricular .gold-accent {
-      color: #ebb96a;
-      font-weight: 600;
-    }
-
-    /* ── Responsive ── */
-    @media (max-width: 600px) {
-      .award-card {
-        flex-direction: column;
-        gap: var(--space-4);
-      }
-      .award-logo-wrap {
-        width: 56px;
-        height: 56px;
-      }
-    }
-  </style>
+  <link rel="canonical" href="https://mhossain06.github.io/awards.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Awards &amp; Honors — Arif Hossain, Ph.D."/>
+  <meta property="og:description" content="Awards, honors, scholarships, and research grants received by Dr. Arif Hossain in aerospace, mechanical engineering, and fluid dynamics."/>
+  <meta property="og:url" content="https://mhossain06.github.io/awards.html"/>
+  <meta property="og:image" content="https://mhossain06.github.io/img/share.jpg"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="theme-color" content="#040e22"/>
+  <link rel="stylesheet" href="css/site.css"/>
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-
-<!-- NAV -->
-<nav id="site-nav" role="navigation" aria-label="Main navigation">
-  <div class="container">
-    <div class="nav-inner">
-      <a href="index.html" class="nav-logo" aria-label="Home">
-        <svg class="nav-logo-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <circle cx="20" cy="20" r="18" stroke="var(--color-accent)" stroke-width="2"/>
-          <circle cx="20" cy="20" r="6" fill="var(--color-accent)"/>
-          <circle cx="20" cy="8"  r="3" fill="var(--color-accent-2)"/>
-          <circle cx="32" cy="26" r="3" fill="var(--color-accent-2)"/>
-          <circle cx="8"  cy="26" r="3" fill="var(--color-accent-2)"/>
-          <line x1="20" y1="14" x2="20" y2="11"  stroke="var(--color-accent)" stroke-width="1.5"/>
-          <line x1="20" y1="26" x2="29" y2="23"  stroke="var(--color-accent)" stroke-width="1.5"/>
-          <line x1="20" y1="26" x2="11" y2="23"  stroke="var(--color-accent)" stroke-width="1.5"/>
-        </svg>
-        <div class="nav-logo-text">
-          <span class="nav-logo-title">Arif Hossain</span>
-          <span class="nav-logo-sub">Ph.D. Mechanical Engineering</span>
-        </div>
-      </a>
-      <ul id="nav-menu" role="list">
-        <li><a href="index.html">Home</a></li>
+<a class="skip" href="#main">Skip to content</a>
+<div class="banner banner--page dark">
+  <header class="site-header">
+    <div class="wrap">
+      <a href="index.html" class="site-name">Arif Hossain, Ph.D.</a>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
         <li><a href="research.html">Research</a></li>
         <li><a href="publications.html">Publications</a></li>
         <li><a href="gallery.html">Gallery</a></li>
         <li><a href="awards.html" aria-current="page">Awards</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
-      <div class="nav-controls">
-        <button id="menu-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
-        </button>
-      </div>
+      </nav>
     </div>
+  </header>
+  <img class="banner-img" src="img/hero-awards.jpg" alt="" width="2200" height="1228" style="object-position: center 45%"/>
+  <div class="banner-text wrap">
+    <h1>Awards and grants</h1>
+    <p class="lead">A selection of awards, scholarships, and research grants received across academic and professional career in fluid dynamics, heat transfer, and aerospace engineering.</p>
   </div>
-</nav>
-
-<main>
-
-  <!-- HERO -->
-  <section class="page-hero">
-    <img class="page-hero-bg-photo" src="img/hero-awards.png" alt="" aria-hidden="true"/>
-    <div class="page-hero-bg-overlay"></div>
-    <div class="container">
-      <div class="page-hero-inner fade-in">
-        <p class="section-label">Recognition &amp; Honors</p>
-        <h1 class="page-hero-title">Awards &amp; Grants</h1>
-        <p class="page-hero-desc">
-          A selection of awards, scholarships, and research grants received across academic and professional career in fluid dynamics, heat transfer, and aerospace engineering.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- AWARDS CONTENT -->
-  <section class="awards-section" aria-label="Awards and Honors">
-    <div class="container">
+</div>
+<main id="main">
+<section class="section">
+    <div class="wrap awards-groups">
 
       <!-- ── Professional &amp; Conference Awards ── -->
-      <div class="awards-group fade-in">
-        <p class="awards-group-label">Professional &amp; Conference Awards</p>
+      <div class="awards-group">
+        <h2 class="h2">Professional &amp; Conference Awards</h2>
 
         <!-- AIAA Best Paper -->
         <div class="award-card">
@@ -311,8 +130,8 @@
       </div><!-- /.awards-group -->
 
       <!-- ── Research Grants &amp; Assistantships ── -->
-      <div class="awards-group fade-in">
-        <p class="awards-group-label">Research Grants &amp; Assistantships</p>
+      <div class="awards-group">
+        <h2 class="h2">Research Grants &amp; Assistantships</h2>
 
         <!-- NETL Research Grant -->
         <div class="award-card">
@@ -369,8 +188,8 @@
       </div><!-- /.awards-group -->
 
       <!-- ── Travel Grants ── -->
-      <div class="awards-group fade-in">
-        <p class="awards-group-label">Travel Grants</p>
+      <div class="awards-group">
+        <h2 class="h2">Travel Grants</h2>
 
         <!-- OSU Travel Grant -->
         <div class="award-card">
@@ -493,8 +312,8 @@
       </div><!-- /.awards-group -->
 
       <!-- ── Academic Scholarships ── -->
-      <div class="awards-group fade-in">
-        <p class="awards-group-label">Academic Scholarships &amp; Merit Awards</p>
+      <div class="awards-group">
+        <h2 class="h2">Academic Scholarships &amp; Merit Awards</h2>
 
         <!-- Dean's Award BUET -->
         <div class="award-card">
@@ -565,35 +384,34 @@
 
       </div><!-- /.awards-group -->
 
-      <!-- ── Extra-Curricular note ── -->
-      <div class="awards-extracurricular fade-in">
-        <h3>Extra-Curricular Achievements</h3>
-        <p>
+    </div><!-- /.container -->
+  </section>
+
+<section class="awards-extracurricular section">
+  <div class="wrap">
+    <h2 class="h2">Extra-curricular achievements</h2>
+    <p>
           Active member of different national and cultural organizations throughout the academic career.
           Recipient of <span class="gold-accent">40+ awards</span> at national and divisional levels in
           <span class="gold-accent">debate</span>, <span class="gold-accent">mathematics olympiad</span>, and
           <span class="gold-accent">athletics</span> competitions
           — reflecting a broad commitment to excellence beyond the laboratory.
         </p>
-      </div>
-
-    </div><!-- /.container -->
-  </section>
-
+  </div>
+</section>
 </main>
 
-<!-- FOOTER -->
-<footer class="site-footer" role="contentinfo">
-  <div class="container">
-    <div class="footer-grid">
-      <div><p class="footer-brand-name">Arif Hossain, Ph.D.</p><p class="footer-brand-desc">Experimental fluid dynamics · Heat and Mass Transfer · CFD · Mixing and Spray</p></div>
-      <div><p class="footer-col-title">Navigate</p><ul class="footer-links" role="list"><li><a href="index.html">Home</a></li><li><a href="research.html">Research</a></li><li><a href="publications.html">Publications</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="awards.html">Awards</a></li><li><a href="contact.html">Contact</a></li></ul></div>
-      <div><p class="footer-col-title">Contact</p><ul class="footer-links" role="list"><li><a href="mailto:arifme06@gmail.com">arifme06@gmail.com</a></li></ul></div>
-    </div>
-    <div class="footer-bottom"><span>© <span id="footer-year"></span> Arif Hossain. All rights reserved.</span></div>
+<footer class="site-footer dark">
+  <div class="wrap">
+    <a class="footer-mail" href="mailto:arifme06@gmail.com">arifme06@gmail.com</a>
+    <ul>
+      <li><a href="https://scholar.google.com/citations?user=FFW0T8QAAAAJ" target="_blank" rel="noopener">Google Scholar</a></li>
+      <li><a href="https://www.linkedin.com/in/mohammadarifhossain/" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://datacenterplaybook.com" target="_blank" rel="noopener">Data Center Playbook</a></li>
+    </ul>
+    <p class="copyright">© <span id="footer-year">2026</span> Arif Hossain. All rights reserved.</p>
   </div>
 </footer>
-<script>document.getElementById('footer-year').textContent = new Date().getFullYear();</script>
 <script src="js/main.js"></script>
 </body>
 </html>
