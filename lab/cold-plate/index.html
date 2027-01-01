@@ -75,7 +75,7 @@ button:hover { background: var(--bg3); }
 .banner { border-radius: 6px; padding: 6px 12px; line-height: 138%; background: var(--banner-ok-bg);
           border: 1px solid var(--banner-ok-border); }
 .banner.warn { background: var(--banner-warn-bg); border-color: var(--banner-warn-border); }
-.maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; align-items: end; }
+.maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px 14px; align-items: end; }
 .maps .map { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .maps .title { font-size: 9.5pt; text-align: center; }
 .maps canvas { width: 100%; height: 0; display: block; }
@@ -626,7 +626,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     // axes
     g.fillStyle = dim; g.strokeStyle = dim; g.font = "9pt " + css("--font");
     g.textAlign = "center"; g.textBaseline = "top";
-    const along = ticks(0, f.length_total_mm, 7);
+    const along = ticks(0, f.length_total_mm, Math.max(3, Math.min(7, Math.floor(w / 27))));
     for (const t of along.values) {
       const x = left + t / f.length_total_mm * w;
       g.beginPath(); g.moveTo(x, top + h); g.lineTo(x, top + h + 4); g.stroke();
